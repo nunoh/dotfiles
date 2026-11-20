@@ -20,10 +20,13 @@ fi
 
 path=($HOME/.local/bin $path)
 
-# Node via fnm. Uses explicit version files only; engines.node is a
-# compatibility range. _fnm_shell is not exported, so zshrc.shared can tell
-# whether this shell already ran the setup.
-if (( $+commands[fnm] )); then
+# Runtimes via mise shims (see zshrc.shared for why not `mise activate`).
+if (( $+commands[mise] )); then
+  path=($HOME/.local/share/mise/shims $path)
+# Fallback: Node via fnm on machines without mise. Uses explicit version
+# files only; engines.node is a compatibility range. _fnm_shell is not
+# exported, so zshrc.shared can tell whether this shell already ran the setup.
+elif (( $+commands[fnm] )); then
   eval "$(fnm env --use-on-cd --shell zsh --version-file-strategy recursive --resolve-engines=false)"
   fnm use --silent-if-unchanged
   _fnm_shell=1
