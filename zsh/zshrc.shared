@@ -10,6 +10,8 @@ ZSH_THEME="${ZSH_THEME:-robbyrussell}"
 # use-omz otherwise runs `antidote path` in a zsh subprocess (~25 ms) to find it.
 export ZSH="${ZSH:-$HOME/Library/Caches/antidote/github.com/ohmyzsh/ohmyzsh}"
 
+(( $+commands[nvim] )) && alias vim='nvim'
+
 # Runtimes via mise shims, not `mise activate`: no startup or per-prompt cost,
 # about 17 ms extra for each shimmed call. Node versions come from .nvmrc and
 # .node-version (idiomatic_version_file_enable_tools in mise config).
