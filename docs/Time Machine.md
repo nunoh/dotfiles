@@ -1,11 +1,11 @@
 # Time Machine
 
-The Mac backs up to bee with Time Machine, once a week. bee then copies the
+The Mac backs up to the home server with Time Machine, once a week. The server then copies the
 backup to B2 every night. The goal is insurance: get most files back if the
 Mac is lost. A new Mac is a fresh install with `mac/setup`, not a restore.
 
 Server side (dataset, share, B2 copy): `pve/backups/time-machine.md` in the
-bee repo.
+server repo.
 
 ## What is backed up
 
@@ -36,7 +36,7 @@ Estimate (2026-11-15): ~38 GB of a 177 GB data volume.
    ```
 
 2. Destination: System Settings → General → Time Machine → Add Backup Disk
-   → `TimeMachine on BEE`. Sign in as `nuno` with the Samba password.
+   → `TimeMachine on <SERVER>`. Sign in as `nuno` with the Samba password.
    If it does not show, connect once in Finder to
    `smb://storage.local/TimeMachine`.
 3. Options: **Back up frequency → Automatically Every Week**. Optionally
@@ -62,8 +62,8 @@ tmutil addexclusion ~/Code/<repo>/release
   Browse Time Machine Backups.
 - **Other Mac:** connect to `smb://storage.local/TimeMachine` and open the
   `.sparsebundle`. It mounts as a disk with one folder per backup.
-- **bee lost:** restore the sparsebundle from B2 with restic first (see the
-  bee runbook), then open it.
+- **Server lost:** restore the sparsebundle from B2 with restic first (see the
+  server runbook), then open it.
 
 ## Commands
 
