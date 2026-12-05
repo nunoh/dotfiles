@@ -94,7 +94,7 @@ hs.hotkey.bind({"ctrl"}, "0", function() gotoSpace(10) end)
 --------------------------------------------------------------------------------
 -- App launcher: Escape as a leader key
 --
--- Caps Lock is remapped to Escape in macOS keyboard settings, so it reaches
+-- Caps Lock is remapped to Escape (scripts/mac/defaults), so it reaches
 -- Hammerspoon as a plain Escape. We treat a bare Escape as a hold-modifier:
 -- hold it and press a number to focus/launch the matching app.
 --

@@ -39,6 +39,17 @@ defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false     # repeat,
 defaults write NSGlobalDomain NSAutomaticPeriodSubstitutionEnabled -bool false
 defaults write com.apple.HIToolbox AppleFnUsageType -int 3             # globe key: dictation
 
+# Caps Lock → Escape on the built-in keyboard (Hammerspoon's leader key needs
+# it). macOS keys this per keyboard by vendor and product ID, so look them up.
+# Applies after a logout.
+kbd=$(hidutil list | awk '/AppleHIDKeyboardEventDriverV2/ && /Apple Internal Keyboard/ {print $1, $2; exit}')
+if [ -n "$kbd" ]; then
+  vid=${kbd% *}
+  pid=${kbd#* }
+  defaults -currentHost write -g "com.apple.keyboard.modifiermapping.$((vid))-$((pid))-0" -array \
+    '<dict><key>HIDKeyboardModifierMappingSrc</key><integer>30064771129</integer><key>HIDKeyboardModifierMappingDst</key><integer>30064771113</integer></dict>'
+fi
+
 # --- Trackpad (built-in and Bluetooth) --------------------------------------
 
 defaults write com.apple.AppleMultitouchTrackpad Clicking -bool true
