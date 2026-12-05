@@ -16,6 +16,9 @@ if [[ -d /opt/homebrew ]]; then
   fpath=(/opt/homebrew/share/zsh/site-functions $fpath)
   path=(/opt/homebrew/bin /opt/homebrew/sbin $path)
   export INFOPATH="/opt/homebrew/share/info:${INFOPATH:-}"
+  # Skip casks that update themselves in `brew upgrade` (and hide the notice).
+  # Upgrade them on demand: `brew upgrade --cask <name>` or `--greedy`.
+  export HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS=1
 fi
 
 path=($HOME/.local/bin $path)
