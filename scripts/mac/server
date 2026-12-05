@@ -67,4 +67,3 @@ sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticallyI
 pmset -g custom
 
 note "Set the battery charge limit: System Settings > Battery > Charge Limit > 80%"
-note "Install voxl: cargo install voxl-server (see its macOS notes)"
