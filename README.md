@@ -40,6 +40,7 @@ git clone https://github.com/nunoh/dotfiles ~/.dotfiles
 - `shell`: shared shell aliases, exports, helper functions, and paths.
 - `ghostty`: shared Ghostty config and key bindings.
 - `zed`: Zed editor settings and key bindings.
+- `mise`: global runtime versions (Node).
 - `cmux`: cmux-specific shortcuts.
 - `tmux`: tmux key bindings, session behavior, and color themes.
 - `osx`: macOS-specific preferences for `mackup`.
