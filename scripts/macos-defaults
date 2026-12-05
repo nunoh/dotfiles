@@ -1,0 +1,88 @@
+#!/bin/sh
+set -eu
+
+# macOS settings, in the style of the popular .macos file. Only settings that
+# differ from the macOS defaults are here. Run it on a new or reformatted Mac:
+#   ~/.dotfiles/scripts/macos-defaults
+
+# An open System Settings window can write old values back when it closes.
+osascript -e 'tell application "System Settings" to quit' >/dev/null 2>&1 || true
+
+# --- Dock -------------------------------------------------------------------
+
+defaults write com.apple.dock autohide -bool true
+defaults write com.apple.dock orientation -string right
+defaults write com.apple.dock tilesize -int 50
+defaults write com.apple.dock show-recents -bool false
+defaults write com.apple.dock show-process-indicators -bool false
+defaults write com.apple.dock launchanim -bool false
+defaults write com.apple.dock mineffect -string scale
+defaults write com.apple.dock persistent-apps -array                   # empty Dock
+defaults write com.apple.dock persistent-others -array
+defaults write com.apple.dock wvous-br-corner -int 4                   # hot corner: desktop
+defaults write com.apple.dock wvous-br-modifier -int 0
+
+# --- Finder -----------------------------------------------------------------
+
+defaults write com.apple.finder FXPreferredViewStyle -string clmv      # column view
+defaults write com.apple.finder NewWindowTarget -string PfHm           # home folder
+defaults write com.apple.finder ShowHardDrivesOnDesktop -bool false
+defaults write com.apple.finder ShowExternalHardDrivesOnDesktop -bool true
+defaults write com.apple.finder ShowRemovableMediaOnDesktop -bool true
+defaults write com.apple.finder ShowMountedServersOnDesktop -bool false
+
+# --- Keyboard and text ------------------------------------------------------
+
+defaults write NSGlobalDomain KeyRepeat -int 2
+defaults write NSGlobalDomain InitialKeyRepeat -int 15
+defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false     # repeat, no accent popup
+defaults write NSGlobalDomain NSAutomaticPeriodSubstitutionEnabled -bool false
+defaults write com.apple.HIToolbox AppleFnUsageType -int 3             # globe key: dictation
+
+# --- Trackpad (built-in and Bluetooth) --------------------------------------
+
+defaults write com.apple.AppleMultitouchTrackpad Clicking -bool true
+defaults write com.apple.AppleMultitouchTrackpad TrackpadRightClick -bool true
+defaults write com.apple.AppleMultitouchTrackpad TrackpadThreeFingerDrag -bool true
+defaults write com.apple.AppleMultitouchTrackpad TrackpadThreeFingerHorizSwipeGesture -int 0
+defaults write com.apple.AppleMultitouchTrackpad TrackpadFourFingerHorizSwipeGesture -int 2
+defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking -bool true
+defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadRightClick -bool true
+defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadThreeFingerDrag -bool true
+defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadThreeFingerHorizSwipeGesture -int 0
+defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadFourFingerHorizSwipeGesture -int 2
+
+# --- Appearance and windows -------------------------------------------------
+
+defaults write NSGlobalDomain AppleInterfaceStyle -string Dark
+defaults write NSGlobalDomain AppleActionOnDoubleClick -string Maximize # title bar double-click
+defaults write com.apple.WindowManager GloballyEnabled -bool false     # Stage Manager off
+defaults write com.apple.WindowManager EnableTiledWindowMargins -bool false
+defaults write com.apple.WindowManager EnableTilingByEdgeDrag -bool false # no tiling at screen edges
+defaults write com.apple.WindowManager EnableTopTilingByEdgeDrag -bool false # no fill when dragged to top
+defaults write com.apple.WindowManager EnableTilingOptionAccelerator -bool false # no tiling with Option held
+defaults write com.apple.WindowManager HideDesktop -bool true          # hide desktop items
+defaults write NSGlobalDomain AppleMiniaturizeOnDoubleClick -bool false
+
+# --- Menu bar ---------------------------------------------------------------
+
+defaults write NSGlobalDomain NSStatusItemSpacing -int 8               # tighter icon spacing
+defaults write NSGlobalDomain NSStatusItemSelectionPadding -int 8
+
+# --- Menu bar clock ---------------------------------------------------------
+
+defaults write com.apple.menuextra.clock ShowSeconds -bool true
+defaults write com.apple.menuextra.clock ShowDate -int 2               # never
+defaults write com.apple.menuextra.clock ShowDayOfWeek -bool false
+
+# --- Other ------------------------------------------------------------------
+
+defaults write com.apple.screencapture show-thumbnail -bool false
+defaults write com.apple.ActivityMonitor ShowCategory -int 102         # my processes
+
+# --- Apply ------------------------------------------------------------------
+
+for app in Dock Finder SystemUIServer; do
+  killall "$app" >/dev/null 2>&1 || true
+done
+echo "Done. Log out and in for keyboard and trackpad changes."

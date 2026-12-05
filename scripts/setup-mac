@@ -93,11 +93,8 @@ fi
 uv python install --default
 mise install
 
-# dock: clear default items
-defaults write com.apple.dock persistent-apps -array
-defaults write com.apple.dock persistent-others -array
-# TODO: Missing common osx settings (could live in a specific .osx file)
-killall Dock || true
+# macOS system settings (Dock, Finder, keyboard, trackpad, ...)
+"$DOTFILES/scripts/macos-defaults"
 
 # personal-only setup
 if [ "$PROFILE" = personal ]; then
