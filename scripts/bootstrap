@@ -15,8 +15,9 @@ if ! command -v stow >/dev/null 2>&1; then
   exit 1
 fi
 
-COMMON="zsh git vim shell ghostty tmux cmux zed mise"
-MAC="hammerspoon"
+COMMON="zsh git vim shell ghostty tmux zed mise"
+MAC="hammerspoon cmux"
+LINUX="linux"
 
 remove_blocking_parents() {
   parent=$(dirname "$1")
@@ -114,6 +115,10 @@ case "$(uname -s)" in
   Darwin)
     # shellcheck disable=SC2086
     stow_packages $MAC
+    ;;
+  Linux)
+    # shellcheck disable=SC2086
+    stow_packages $LINUX
     ;;
 esac
 

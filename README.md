@@ -41,9 +41,10 @@ git clone https://github.com/nunoh/dotfiles ~/.dotfiles
 - `ghostty`: shared Ghostty config and key bindings.
 - `zed`: Zed editor settings and key bindings.
 - `mise`: global runtime versions (Node).
-- `cmux`: cmux-specific shortcuts.
+- `cmux`: cmux shortcuts and helper scripts (macOS only).
 - `tmux`: tmux key bindings, session behavior, and color themes.
 - `hammerspoon`: Hammerspoon config for macOS automation.
+- `linux`: Linux desktop extras: monitor brightness at login (`ddcutil`).
 
 ### Reference-only directories
 
