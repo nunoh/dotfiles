@@ -62,6 +62,6 @@ git config -f ~/.gitconfig.local user.email "you@example.com"
 - Open Hammerspoon and grant Accessibility permission.
 - Sign into the installed apps.
 - On a personal Mac, install LaunchKnife.
-- On a personal Mac, set up Time Machine to the home server: run `brew services start asimov`
+- On a personal Mac, set up Time Machine: run `brew services start asimov`
   and `~/.dotfiles/scripts/mac/tm-exclude`, then add the destination
   ([Time Machine.md](Time%20Machine.md)).

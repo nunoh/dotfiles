@@ -1,11 +1,8 @@
 # Time Machine
 
-The Mac backs up to the home server with Time Machine, once a week. The server then copies the
-backup to B2 every night. The goal is insurance: get most files back if the
-Mac is lost. A new Mac is a fresh install with `mac/setup`, not a restore.
-
-Server side (dataset, share, B2 copy): `pve/backups/time-machine.md` in the
-server repo.
+The Mac backs up to a network share with Time Machine, once a week. The goal
+is insurance: get most files back if the Mac is lost. A new Mac is a fresh
+install with `mac/setup`, not a restore.
 
 ## What is backed up
 
@@ -23,8 +20,6 @@ The data volume (home folder, `/Library`, `/opt/homebrew/etc`,
   to their project file, such as `node_modules` (`package.json`), `target`
   (`Cargo.toml`) and `Pods` (`Podfile`).
 
-Estimate (2026-11-15): ~38 GB of a 177 GB data volume.
-
 ## Setup
 
 1. Exclusions and asimov:
@@ -36,9 +31,8 @@ Estimate (2026-11-15): ~38 GB of a 177 GB data volume.
    ```
 
 2. Destination: System Settings → General → Time Machine → Add Backup Disk
-   → `TimeMachine on <SERVER>`. Sign in as `nuno` with the Samba password.
-   If it does not show, connect once in Finder to
-   `smb://storage.local/TimeMachine`.
+   → the network share. If it does not show, connect to it once in Finder
+   (`smb://<server>/<share>`).
 3. Options: **Back up frequency → Automatically Every Week**. Optionally
    turn on encryption for the backup.
 4. First backup on wired Ethernet (it copies everything once):
@@ -60,10 +54,8 @@ tmutil addexclusion ~/Code/<repo>/release
 
 - **Mac still works:** Finder → the folder → Time Machine in the menu bar →
   Browse Time Machine Backups.
-- **Other Mac:** connect to `smb://storage.local/TimeMachine` and open the
-  `.sparsebundle`. It mounts as a disk with one folder per backup.
-- **Server lost:** restore the sparsebundle from B2 with restic first (see the
-  server runbook), then open it.
+- **Other Mac:** connect to the share and open the `.sparsebundle`. It mounts
+  as a disk with one folder per backup.
 
 ## Commands
 

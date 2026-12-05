@@ -28,4 +28,4 @@ mas install 363738376 409035833 ||
   echo "mas install failed — sign into the App Store, then retry: mas install 363738376 409035833" >&2
 
 note "Install own builds not on brew: LaunchKnife"
-note "Time Machine to the home server: brew services start asimov, scripts/mac/tm-exclude, add the destination"
+note "Time Machine: brew services start asimov, scripts/mac/tm-exclude, add the destination"
