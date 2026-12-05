@@ -51,6 +51,7 @@ opacity toggling.
 
 ### Misc
 
+	option+2                type @ (Portuguese layout; either Option key)
 	shift+enter             sends alt+enter (shared; for apps that want a "soft newline")
 	cmd+escape              toggle quick terminal (drop-down, global hotkey)
 	cmd+,                   open config
