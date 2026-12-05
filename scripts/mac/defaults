@@ -80,6 +80,19 @@ defaults write com.apple.menuextra.clock ShowDayOfWeek -bool false
 defaults write com.apple.screencapture show-thumbnail -bool false
 defaults write com.apple.ActivityMonitor ShowCategory -int 102         # my processes
 
+# --- Wallpaper --------------------------------------------------------------
+
+# Asks first, so a rerun does not replace a wallpaper picked by hand.
+WALLPAPER="$(cd "$(dirname "$0")/../.." && pwd)/img/wallpaper.jpg"
+if [ -t 0 ] && [ -f "$WALLPAPER" ]; then
+  printf "Set the wallpaper to img/wallpaper.jpg? [y/N] "
+  read -r answer
+  case "$answer" in
+    # Finder, not System Events: on recent macOS the System Events call has no effect.
+    y | Y) osascript -e "tell application \"Finder\" to set desktop picture to POSIX file \"$WALLPAPER\"" ;;
+  esac
+fi
+
 # --- Apply ------------------------------------------------------------------
 
 for app in Dock Finder SystemUIServer; do
