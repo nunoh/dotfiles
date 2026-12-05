@@ -9,6 +9,8 @@ if ! xcode-select -p &>/dev/null; then
 fi
 
 if ! command -v brew &>/dev/null; then
+  # NONINTERACTIVE installs cannot prompt for a password: cache sudo first.
+  sudo -v
   NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 fi
 # Put brew on PATH for this session (Apple Silicon or Intel).
