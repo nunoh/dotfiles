@@ -22,7 +22,7 @@ git clone https://github.com/nunoh/dotfiles ~/.dotfiles
 ~/.dotfiles/scripts/setup-mac personal
 ```
 
-Personal also installs personal apps, Mac App Store apps, and NVM.
+Personal also installs personal apps and Mac App Store apps.
 
 If macOS opens the Command Line Tools installer, finish it and rerun the same
 command.
@@ -47,7 +47,7 @@ git config -f ~/.gitconfig.local user.email "you@example.com"
 - Restore `~/.ssh` and `.zsh_history`.
 - Open Hammerspoon and grant Accessibility permission.
 - Sign into the installed apps.
-- On a personal Mac, install uSwitch and LaunchKnife.
+- On a personal Mac, install LaunchKnife.
 - On a personal Mac, set up Time Machine to bee: run `brew services start asimov`
   and `~/.dotfiles/scripts/tm-exclude`, then add the destination
   ([Time Machine.md](Time%20Machine.md)).
