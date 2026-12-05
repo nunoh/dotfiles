@@ -47,7 +47,6 @@ brew install --no-ask \
   gh \
   git \
   jq \
-  mackup \
   mise \
   neovim \
   pre-commit \

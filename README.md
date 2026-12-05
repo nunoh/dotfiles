@@ -43,7 +43,6 @@ git clone https://github.com/nunoh/dotfiles ~/.dotfiles
 - `mise`: global runtime versions (Node).
 - `cmux`: cmux-specific shortcuts.
 - `tmux`: tmux key bindings, session behavior, and color themes.
-- `osx`: macOS-specific preferences for `mackup`.
 - `hammerspoon`: Hammerspoon config for macOS automation.
 
 ### Reference-only directories
@@ -55,8 +54,11 @@ git clone https://github.com/nunoh/dotfiles ~/.dotfiles
 - `docs`: setup guides for new machines.
 - `keyd`: Linux keyboard remapping config.
 
-App preferences for the reference-only directories live under `~/Library/...`
-and are managed via [mackup](https://github.com/lra/mackup).
+App preferences for the reference-only directories live under `~/Library/...`.
+Copy them in by hand when needed.
+
+macOS system settings live in `scripts/macos-defaults`, in the style of the
+popular `.macos` file.
 
 ## Common tasks
 
