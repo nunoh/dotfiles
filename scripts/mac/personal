@@ -1,0 +1,31 @@
+#!/bin/bash
+# Personal machine: personal apps and Mac App Store apps.
+
+brew install --no-ask \
+  asimov \
+  ffmpeg \
+  htop \
+  imagemagick \
+  sqlite \
+  terminal-notifier ||
+  echo "Some personal formulae could not be installed; continuing." >&2
+
+brew install --no-ask --cask --adopt \
+  nunoh/tap/uswitch \
+  steipete/tap/codexbar \
+  firefox \
+  flux-app \
+  obsidian \
+  pearcleaner \
+  qlmarkdown \
+  quicklook-video \
+  surfshark \
+  vlc ||
+  echo "Some personal apps could not be installed or adopted; continuing." >&2
+
+# forScore, iReal Pro. Needs an App Store sign-in.
+mas install 363738376 409035833 ||
+  echo "mas install failed — sign into the App Store, then retry: mas install 363738376 409035833" >&2
+
+note "Install own builds not on brew: LaunchKnife"
+note "Time Machine to the home server: brew services start asimov, scripts/mac/tm-exclude, add the destination"

@@ -1,0 +1,68 @@
+#!/bin/bash
+# Always-on MacBook server: SSH, Screen Sharing, local AI models.
+
+# Server tools, and build dependencies for voxl (installed later by hand).
+brew install --no-ask \
+  esbuild \
+  htop \
+  opus \
+  pkgconf \
+  rust \
+  x264 ||
+  echo "Some server formulae could not be installed; continuing." >&2
+
+brew install --no-ask --cask --adopt \
+  lm-studio ||
+  echo "Some server apps could not be installed or adopted; continuing." >&2
+
+# Power settings apply only on the charger (-c). On battery the Mac keeps the
+# macOS defaults and sleeps, so a power cut does not drain it flat. The battery
+# acts as a small UPS: MacBooks do not support `autorestart` after power loss.
+
+sudo -v
+
+# --- Power: stay awake on the charger ---------------------------------------
+
+sudo pmset -c sleep 0          # never sleep
+sudo pmset -c disksleep 0      # never spin down disks
+sudo pmset -c displaysleep 10  # the display may sleep; voxl wakes it on connect
+sudo pmset -c standby 0        # no deep sleep
+sudo pmset -c powernap 0       # not needed when always awake
+sudo pmset -c womp 1           # wake on LAN
+sudo pmset -c tcpkeepalive 1   # keep network connections during sleep
+sudo pmset -c ttyskeepawake 1  # an open SSH session keeps the Mac awake
+
+# Lid closed with no external display: macOS sleeps whatever the settings say.
+# Either keep the lid a little open, or uncomment this undocumented switch.
+# It also blocks sleep on battery, so watch the heat in a closed bag.
+# sudo pmset -a disablesleep 1
+
+# --- Remote access ----------------------------------------------------------
+
+# Remote Login (SSH) and Screen Sharing. If macOS refuses these commands, turn
+# them on in System Settings > General > Sharing.
+sudo systemsetup -setremotelogin on >/dev/null ||
+  echo "Turn on Remote Login in System Settings > General > Sharing." >&2
+sudo launchctl enable system/com.apple.screensharing
+sudo launchctl bootstrap system /System/Library/LaunchDaemons/com.apple.screensharing.plist 2>/dev/null ||
+  true # already running
+
+# Restart by itself if the system freezes.
+sudo systemsetup -setrestartfreeze on >/dev/null || true
+
+# --- Updates: no surprise restarts ------------------------------------------
+
+# Download updates, but install macOS updates by hand.
+sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticDownload -bool true
+sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticallyInstallMacOSUpdates -bool false
+
+# --- Battery ----------------------------------------------------------------
+
+# A MacBook that stays on the charger should not sit at 100%. macOS 26.4 and
+# later has a native charge limit (80-100%), but no command for it:
+# System Settings > Battery > Charge Limit > 80%.
+
+pmset -g custom
+
+note "Set the battery charge limit: System Settings > Battery > Charge Limit > 80%"
+note "Install voxl: cargo install voxl-server (see its macOS notes)"

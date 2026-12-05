@@ -1,144 +1,42 @@
 #!/bin/bash
 set -eu
 
-# Full workstation setup for a fresh macOS machine.
-# Usage: mac/setup <work|personal>
+# Full setup for a fresh macOS machine. Each profile is a list of layers in
+# scripts/mac/, sourced in order so they share one shell (PATH, functions).
+#
+#   work      base
+#   personal  base + personal
+#   server    base + server   (always-on MacBook: SSH, AI models)
 
 usage() {
-  echo "Usage: $(basename "$0") <work|personal>" >&2
+  echo "Usage: mac/setup <work|personal|server>" >&2
   exit 2
 }
 
 [ "$#" -eq 1 ] || usage
 PROFILE=$1
 
-DOTFILES="$(cd "$(dirname "$0")/../.." && pwd)"
-
 case "$PROFILE" in
-  work | personal) ;;
+  work) LAYERS="base" ;;
+  personal) LAYERS="base personal" ;;
+  server) LAYERS="base server" ;;
   *) usage ;;
 esac
 
-# xcode command line tools
-if ! xcode-select -p &>/dev/null; then
-  xcode-select --install
-  echo "Finish the Command Line Tools install, then re-run this script."
-  exit 0
-fi
+DOTFILES="$(cd "$(dirname "$0")/../.." && pwd)"
 
-# homebrew
-if ! command -v brew &>/dev/null; then
-  NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-fi
-# put brew on PATH for this session (Apple Silicon or Intel)
-if [ -x /opt/homebrew/bin/brew ]; then
-  eval "$(/opt/homebrew/bin/brew shellenv)"
-elif [ -x /usr/local/bin/brew ]; then
-  eval "$(/usr/local/bin/brew shellenv)"
-fi
+# Layers call `note` to add a manual step to the list printed at the end.
+NOTES=()
+note() { NOTES+=("$1"); }
 
-# packages needed on both work and personal machines
-brew install --no-ask \
-  antidote \
-  autoconf \
-  cloc \
-  cmake \
-  coreutils \
-  gh \
-  git \
-  jq \
-  mise \
-  neovim \
-  pre-commit \
-  stow \
-  tealdeer \
-  tree \
-  uv \
-  vim \
-  watch \
-  wget ||
-  echo "Some common formulae could not be installed; continuing." >&2
+for layer in $LAYERS; do
+  echo "==> $layer"
+  # shellcheck source=/dev/null
+  . "$DOTFILES/scripts/mac/$layer"
+done
 
-brew tap manaflow-ai/cmux ||
-  echo "Could not add the cmux Homebrew tap; continuing." >&2
-
-brew install --no-ask --cask --adopt \
-  claude \
-  cmux \
-  codex \
-  font-fira-code-nerd-font \
-  ghostty \
-  google-chrome \
-  hammerspoon \
-  itsycal \
-  monitorcontrol \
-  rectangle \
-  slack \
-  spotify \
-  secretive \
-  stats \
-  sublime-text \
-  thaw@beta \
-  zed ||
-  echo "Some common apps could not be installed or adopted; continuing." >&2
-
-# dotfiles
-if [ ! -d "$HOME/.dotfiles" ]; then
-  git clone https://github.com/nunoh/dotfiles "$HOME/.dotfiles"
-fi
-"$DOTFILES/scripts/bootstrap"
-
-# runtimes
-uv python install --default
-mise install
-
-# macOS system settings (Dock, Finder, keyboard, trackpad, ...)
-"$DOTFILES/scripts/mac/defaults"
-
-# personal-only setup
-if [ "$PROFILE" = personal ]; then
-  brew install --no-ask \
-    asimov \
-    ffmpeg \
-    htop \
-    imagemagick \
-    mas \
-    sqlite \
-    terminal-notifier ||
-    echo "Some personal formulae could not be installed; continuing." >&2
-
-  brew install --no-ask --cask --adopt \
-    nunoh/tap/uswitch \
-    steipete/tap/codexbar \
-    firefox \
-    flux-app \
-    obsidian \
-    pearcleaner \
-    qlmarkdown \
-    quicklook-video \
-    surfshark \
-    vlc ||
-    echo "Some personal apps could not be installed or adopted; continuing." >&2
-
-  # Mac App Store apps: forScore, iReal Pro, Xcode.
-  # This needs an App Store sign-in, so don't abort the rest of the setup if it fails.
-  mas install 363738376 409035833 497799835 ||
-    echo "mas install failed — sign into the App Store, then retry the IDs above."
-fi
-
-# work-only setup
-if [ "$PROFILE" = work ]; then
-  # Work currently needs only the common setup above.
-  :
-fi
-
-# done
 echo ""
 echo "Setup complete ($PROFILE). Manual steps remaining:"
-echo "  - Authenticate GitHub CLI: gh auth login"
-echo "  - Set git identity: git config -f ~/.gitconfig.local user.name/user.email"
-echo "  - Copy ~/.ssh, .zsh_history from old machine"
-echo "  - Sign into installed apps"
-if [ "$PROFILE" = personal ]; then
-  echo "  - Install own builds not on brew: LaunchKnife"
-fi
+for line in "${NOTES[@]}"; do
+  echo "  - $line"
+done
