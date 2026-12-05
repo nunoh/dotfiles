@@ -64,17 +64,20 @@ brew install --no-ask --cask --adopt \
   echo "Some apps could not be installed or adopted; continuing." >&2
 
 # Full Xcode, to build Mac apps (also over SSH). Needs an App Store sign-in.
+# Work Macs do not build apps, so they skip it.
 
 brew install --no-ask mas ||
   echo "Could not install mas; continuing." >&2
 
-if mas install 497799835; then
-  sudo xcode-select --switch /Applications/Xcode.app
-  sudo xcodebuild -license accept
-  xcodebuild -runFirstLaunch
-else
-  echo "mas install failed — sign into the App Store, then run: mas install 497799835" >&2
-  note "Install Xcode: mas install 497799835"
+if [ "$PROFILE" != work ]; then
+  if mas install 497799835; then
+    sudo xcode-select --switch /Applications/Xcode.app
+    sudo xcodebuild -license accept
+    xcodebuild -runFirstLaunch
+  else
+    echo "mas install failed — sign into the App Store, then run: mas install 497799835" >&2
+    note "Install Xcode: mas install 497799835"
+  fi
 fi
 
 if [ ! -d "$HOME/.dotfiles" ]; then
