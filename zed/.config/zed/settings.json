@@ -68,7 +68,7 @@
     },
   },
   "project_panel": {
-    "hide_hidden": true,
+    "hide_hidden": false,
     "indent_size": 13.0,
     "hide_gitignore": true,
     "dock": "left",
