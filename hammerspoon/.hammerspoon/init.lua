@@ -32,8 +32,8 @@ local function moveWindowToAdjacentSpace(direction)
     if not currentSpace then return end
 
     local screen = win:screen()
-    local uuid = screen:spacesUUID()
-    local spaceList = spaces.layout()[uuid]
+    local spaceList = spaces.spacesForScreen(screen)
+    if not spaceList then return end
 
     local currentIndex
     for i, spaceId in ipairs(spaceList) do
@@ -63,32 +63,32 @@ hs.hotkey.bind({"ctrl", "alt", "shift"}, "Right", function()
     moveWindowToAdjacentSpace(1)
 end)
 
+-- Jump straight to the nth Space on the active screen with Ctrl + <number>.
+-- Spaces are per-display, so we resolve the display from the focused window and
+-- fall back to the main screen when nothing is focused. Ctrl + 0 goes to the
+-- 10th. These are global, so they take precedence over any app binding.
+local function gotoSpace(index)
+    local win = hs.window.focusedWindow()
+    local screen = win and win:screen() or hs.screen.mainScreen()
+    if not screen then return end
 
---------------------------------------------------------------------------------
--- ChatGPT hotkey window
---
--- Cmd + § shows/hides ChatGPT, the same way Cmd + Escape does for cmux below.
---
--- macOS reports the key left of "1" on ISO keyboards as kVK_ISO_Section. Its
--- name in hs.keycodes.map depends on the active layout, so we fall back to the
--- raw keycode.
---------------------------------------------------------------------------------
+    local spaceList = spaces.spacesForScreen(screen)
+    local target = spaceList and spaceList[index]
+    if not target then return end
 
-local CHATGPT_BUNDLE_ID = "com.openai.codex" -- the ChatGPT app kept its old ID
-local SECTION_KEY       = hs.keycodes.map["§"] or 10
-
-hs.hotkey.bind({"cmd"}, SECTION_KEY, function()
-    local chatgpt = hs.application.get(CHATGPT_BUNDLE_ID)
-    if not chatgpt then
-        hs.application.launchOrFocusByBundleID(CHATGPT_BUNDLE_ID)
-        return
+    local ok, err = spaces.gotoSpace(target)
+    if not ok then
+        print("gotoSpace(" .. index .. ") failed: " .. tostring(err))
+        hs.alert.show("Space jump failed: " .. tostring(err), 2)
     end
-    if chatgpt:isFrontmost() then
-        chatgpt:hide()
-    else
-        chatgpt:activate()
-    end
-end)
+end
+
+for i = 1, 9 do
+    local index = i -- capture per-iteration; Lua closures share the loop variable
+    hs.hotkey.bind({"ctrl"}, tostring(i), function() gotoSpace(index) end)
+end
+
+hs.hotkey.bind({"ctrl"}, "0", function() gotoSpace(10) end)
 
 
 --------------------------------------------------------------------------------
@@ -173,6 +173,40 @@ escapeLeaderTap:start()
 
 
 --------------------------------------------------------------------------------
+-- App launcher: Fn + Cmd + number
+--
+-- hs.hotkey cannot bind Fn (the Carbon hotkey API has no Fn modifier), so we
+-- read the raw event flags instead. A plain Cmd + number does not match and
+-- passes through, so browser tab switching keeps working.
+--
+-- Some external keyboards handle Fn in firmware and never send it to macOS.
+--------------------------------------------------------------------------------
+
+local FN_CMD_APPS = {
+    ["1"] = "org.mozilla.firefox",  -- Firefox
+    ["2"] = "com.apple.iCal",       -- Calendar
+}
+
+fnCmdAppTap = hs.eventtap.new(
+    { hs.eventtap.event.types.keyDown },
+    function(event)
+        if not event:getFlags():containExactly({"cmd", "fn"}) then return false end
+
+        local keyCode = event:getKeyCode()
+        for key, bundleID in pairs(FN_CMD_APPS) do
+            if keyCode == hs.keycodes.map[key] then
+                hs.application.launchOrFocusByBundleID(bundleID)
+                return true
+            end
+        end
+
+        return false
+    end
+)
+fnCmdAppTap:start()
+
+
+--------------------------------------------------------------------------------
 -- cmux hotkey window
 --
 -- Cmd + Escape shows/hides cmux, mimicking iTerm's hotkey window. cmux reads the
@@ -196,13 +230,16 @@ end)
 
 
 --------------------------------------------------------------------------------
--- cmux keys: opacity toggle (Cmd+U) and alternate workspace (Cmd+Shift+1)
+-- cmux keys: opacity toggle (Cmd+U), alternate workspace (Cmd+Shift+1) and
+-- pane swap (Cmd+Shift+← →)
 --
 -- cmux has no native opacity-toggle action and ignores Ghostty's
 -- `toggle_background_opacity` keybind, so we write a local runtime override and
 -- live-reload cmux. It also has no last-workspace action, and its
 -- `shortcuts.bindings` only accepts its own built-in action ids, so the
--- alternate-workspace pair is tracked by a script here instead.
+-- alternate-workspace pair is tracked by a script here instead. Pane swap has
+-- a CLI command but no shortcut or palette entry, and it needs a target pane, so
+-- a script picks the neighbour on that side.
 --
 -- We want these keys only inside cmux (Cmd+U is "underline" elsewhere).
 -- A global hotkey would swallow it everywhere, so we watch key events and decide
@@ -216,11 +253,14 @@ end)
 
 local opacityScript   = os.getenv("HOME") .. "/.local/bin/cmux-opacity-toggle"
 local alternateScript = os.getenv("HOME") .. "/.local/bin/cmux-alternate-workspace"
+local swapPaneScript  = os.getenv("HOME") .. "/.local/bin/cmux-swap-pane"
 local U_KEYCODE       = hs.keycodes.map["u"]
 local ONE_KEYCODE     = hs.keycodes.map["1"]
+local LEFT_KEYCODE    = hs.keycodes.map["left"]
+local RIGHT_KEYCODE   = hs.keycodes.map["right"]
 local cmuxTasks       = {}
 
-local function runCmuxScript(script, label)
+local function runCmuxScript(script, label, args)
     if cmuxTasks[script] and cmuxTasks[script]:isRunning() then return end
 
     cmuxTasks[script] = hs.task.new(script, function(exitCode, _stdout, stderr)
@@ -229,7 +269,7 @@ local function runCmuxScript(script, label)
             print(stderr)
         end
         cmuxTasks[script] = nil
-    end)
+    end, args)
 
     if cmuxTasks[script] then cmuxTasks[script]:start() end
 end
@@ -238,12 +278,16 @@ cmuxKeyTap = hs.eventtap.new(
     { hs.eventtap.event.types.keyDown },
     function(event)
         local code = event:getKeyCode()
-        if code ~= U_KEYCODE and code ~= ONE_KEYCODE then return false end
+        local isArrow = code == LEFT_KEYCODE or code == RIGHT_KEYCODE
+        if code ~= U_KEYCODE and code ~= ONE_KEYCODE and not isArrow then return false end
 
         local flags = event:getFlags()
         local isOpacity   = code == U_KEYCODE and flags:containExactly({"cmd"})
         local isAlternate = code == ONE_KEYCODE and flags:containExactly({"cmd", "shift"})
-        if not isOpacity and not isAlternate then return false end
+        -- macOS tags arrow keys with the Fn flag, so allow it alongside Cmd+Shift.
+        local isSwap = isArrow and (flags:containExactly({"cmd", "shift"})
+            or flags:containExactly({"cmd", "shift", "fn"}))
+        if not isOpacity and not isAlternate and not isSwap then return false end
 
         -- Only now is it worth asking who is frontmost.
         local app = hs.application.frontmostApplication()
@@ -251,49 +295,68 @@ cmuxKeyTap = hs.eventtap.new(
 
         if isOpacity then
             runCmuxScript(opacityScript, "cmux opacity toggle")
-        else
+        elseif isAlternate then
             runCmuxScript(alternateScript, "cmux alternate workspace")
+        else
+            local direction = code == LEFT_KEYCODE and "left" or "right"
+            runCmuxScript(swapPaneScript, "cmux pane swap", { direction })
         end
 
-        return true -- cmux binds neither key itself, so swallow it
+        return true -- cmux binds none of these keys itself, so swallow them
     end
 )
 cmuxKeyTap:start()
 
 
 --------------------------------------------------------------------------------
--- Tickoist quick add (Firefox)
+-- Tickoist tab focus
 --
--- Ctrl + Cmd + D focuses Firefox, jumps to the pinned Tickoist tab, and presses
--- `c` to open Tickoist's in-app quick-add. Gives the browser-tab setup a global
--- capture shortcut, mirroring the desktop app's Ctrl+Cmd+A.
+-- Cmd + § focuses Firefox and jumps to the pinned Tickoist tab, giving the
+-- browser-tab setup a global shortcut. It does nothing when Firefox is not
+-- running.
 --
--- When Tickoist is in quiet mode the UI is hidden and the first keypress only
--- wakes it, so we send a harmless wake key (backtick) first and only then `c`,
--- otherwise the quick-add shortcut gets swallowed bringing the UI back.
+-- Tapping it again while Firefox is frontmost returns to the app that was
+-- focused before the first tap, so the shortcut toggles in and back out.
+--
+-- macOS reports the key left of "1" on ISO keyboards as kVK_ISO_Section. Its
+-- name in hs.keycodes.map depends on the active layout, so we fall back to the
+-- raw keycode.
 --------------------------------------------------------------------------------
 
 local TICKOIST_FIREFOX_BUNDLE_ID = "org.mozilla.firefox"
 local TICKOIST_TAB_INDEX         = "2" -- Cmd+<n> selects the nth Firefox tab
+local SECTION_KEY                = hs.keycodes.map["§"] or 10
 
-hs.hotkey.bind({"ctrl", "cmd"}, "d", function()
+-- Bundle ID of the app to restore when the shortcut is tapped a second time.
+local tickoistReturnBundleID = nil
+
+hs.hotkey.bind({"cmd"}, SECTION_KEY, function()
     local firefox = hs.application.get(TICKOIST_FIREFOX_BUNDLE_ID)
     if not firefox then return end -- only act when Firefox is already running
 
+    local front = hs.application.frontmostApplication()
+
+    -- Tapping again while Firefox is frontmost returns to the previous app.
+    if front and front:bundleID() == TICKOIST_FIREFOX_BUNDLE_ID then
+        local bundleID = tickoistReturnBundleID
+        tickoistReturnBundleID = nil
+        if bundleID then
+            hs.application.launchOrFocusByBundleID(bundleID)
+        end
+        return
+    end
+
+    -- First tap: remember where we came from, then jump to the Tickoist tab.
+    if front then tickoistReturnBundleID = front:bundleID() end
+
     firefox:activate()
 
-    -- Wait until Firefox is actually frontmost before sending keys, otherwise the
-    -- tab switch / quick-add could land in whatever app was focused before.
+    -- Wait until Firefox is actually frontmost before switching tabs, otherwise
+    -- the keypress could land in whatever app was focused before.
     hs.timer.waitUntil(
         function() return firefox:isFrontmost() end,
         function()
-            hs.eventtap.keyStroke({"cmd"}, TICKOIST_TAB_INDEX, 0) -- select the tab
-            hs.timer.doAfter(0.08, function()
-                hs.eventtap.keyStroke({}, "`", 0)                 -- wake from quiet mode
-                hs.timer.doAfter(0.08, function()
-                    hs.eventtap.keyStroke({}, "c", 0)             -- open quick-add
-                end)
-            end)
+            hs.eventtap.keyStroke({"cmd"}, TICKOIST_TAB_INDEX, 0)
         end,
         0.02 -- poll interval
     )

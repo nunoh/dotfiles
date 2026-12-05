@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Swap the focused cmux pane with its neighbour to the left or right.
+
+    cmux-swap-pane left|right
+
+cmux has `swap-pane`, but it needs both pane ids and there is no palette entry
+or built-in shortcut for it, so the key is bound in Hammerspoon and this script
+picks the target. The neighbour is the nearest pane on that side that overlaps
+the focused pane vertically, using the pixel frames from `pane.list`. With no
+neighbour on that side it does nothing.
+
+This talks to cmux's control socket directly instead of shelling out to the
+`cmux` CLI, for the same reason as cmux-alternate-workspace: each CLI call
+costs about 160 ms, and the socket round trips are under a millisecond.
+"""
+
+import json
+import os
+import socket
+import subprocess
+import sys
+from pathlib import Path
+
+STATE_DIR = Path.home() / ".local/state/cmux"
+PASSWORD_FILE = STATE_DIR / "socket-password"
+HELPER = Path.home() / ".local/bin/cmux-socket-password"
+
+
+def socket_path():
+    """The env override, else the path cmux last wrote, else its default name."""
+    override = os.environ.get("CMUX_SOCKET_PATH")
+    if override:
+        return Path(override)
+    try:
+        return Path((STATE_DIR / "last-socket-path").read_text().strip())
+    except OSError:
+        return STATE_DIR / "cmux.sock"
+
+
+def password():
+    """Ask the helper first: it also writes the password back into cmux.json
+    when a cmux migration strips it, which locks out callers outside cmux."""
+    try:
+        return subprocess.run(
+            [str(HELPER)], capture_output=True, text=True, timeout=10
+        ).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        return PASSWORD_FILE.read_text().strip()
+    except OSError:
+        return ""
+
+
+class Cmux:
+    def __init__(self, connection):
+        self.stream = connection.makefile("rwb")
+
+    def send(self, line):
+        self.stream.write(f"{line}\n".encode())
+        self.stream.flush()
+        return self.stream.readline().decode().strip()
+
+    def call(self, method, **params):
+        reply = json.loads(self.send(json.dumps({"id": "1", "method": method, "params": params})))
+        if not reply.get("ok"):
+            raise RuntimeError(reply.get("error", {}).get("message", "unknown error"))
+        return reply["result"]
+
+
+def neighbour(panes, focused, direction):
+    f = focused["pixel_frame"]
+    best, best_key = None, None
+    for pane in panes:
+        if pane["id"] == focused["id"]:
+            continue
+        p = pane["pixel_frame"]
+        overlap = min(f["y"] + f["height"], p["y"] + p["height"]) - max(f["y"], p["y"])
+        if overlap <= 0:
+            continue
+        if direction == "left":
+            gap = f["x"] - (p["x"] + p["width"])
+        else:
+            gap = p["x"] - (f["x"] + f["width"])
+        if gap < 0:
+            continue
+        key = (gap, -overlap)  # nearest first, then the one sharing the most edge
+        if best_key is None or key < best_key:
+            best, best_key = pane, key
+    return best
+
+
+def main():
+    if len(sys.argv) != 2 or sys.argv[1] not in ("left", "right"):
+        print("usage: cmux-swap-pane left|right", file=sys.stderr)
+        return 2
+    direction = sys.argv[1]
+
+    sock = socket_path()
+    if not sock.exists():
+        return 0  # cmux is not running
+
+    connection = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    connection.settimeout(5)
+    connection.connect(str(sock))
+    cmux = Cmux(connection)
+
+    if not cmux.send(f"auth {password()}").startswith("OK"):
+        print("cmux-swap-pane: socket auth failed.", file=sys.stderr)
+        return 1
+
+    try:
+        panes = cmux.call("pane.list")["panes"]
+        focused = next((p for p in panes if p.get("focused")), None)
+        if not focused:
+            return 0
+        target = neighbour(panes, focused, direction)
+        if target:
+            cmux.call("pane.swap", pane_id=focused["id"], target_pane_id=target["id"])
+    except (RuntimeError, ValueError, KeyError) as error:
+        print(f"cmux-swap-pane: {error}", file=sys.stderr)
+        return 1
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
