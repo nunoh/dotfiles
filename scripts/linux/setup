@@ -4,12 +4,12 @@ set -eu
 # Full workstation setup for a fresh Fedora or Ubuntu (GNOME) machine.
 # Detects the distro from /etc/os-release and runs the matching package/repo/app
 # steps, then a shared tail (nvm, uv, dotfiles, python, keyd, GNOME).
-# Usage: setup-linux [--vm]  skip NVIDIA drivers (for VMs)
+# Usage: linux/setup [--vm]  skip NVIDIA drivers (for VMs)
 
 VM=false
 [ "${1:-}" = "--vm" ] && VM=true
 
-DOTFILES="$(cd "$(dirname "$0")/.." && pwd)"
+DOTFILES="$(cd "$(dirname "$0")/../.." && pwd)"
 
 if ! command -v curl >/dev/null 2>&1; then
   echo "curl is required but not installed. Install it:" >&2
@@ -241,7 +241,7 @@ getent group i2c >/dev/null || sudo groupadd --system i2c
 sudo usermod "$USER" -aG i2c
 
 # gnome (settings captured per section in gnome/*.ini — see gnome/README.md)
-"$DOTFILES/scripts/gnome-load"
+"$DOTFILES/scripts/linux/gnome-load"
 
 # done
 echo ""

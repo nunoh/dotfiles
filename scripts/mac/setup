@@ -2,7 +2,7 @@
 set -eu
 
 # Full workstation setup for a fresh macOS machine.
-# Usage: setup-mac <work|personal>
+# Usage: mac/setup <work|personal>
 
 usage() {
   echo "Usage: $(basename "$0") <work|personal>" >&2
@@ -12,7 +12,7 @@ usage() {
 [ "$#" -eq 1 ] || usage
 PROFILE=$1
 
-DOTFILES="$(cd "$(dirname "$0")/.." && pwd)"
+DOTFILES="$(cd "$(dirname "$0")/../.." && pwd)"
 
 case "$PROFILE" in
   work | personal) ;;
@@ -93,7 +93,7 @@ uv python install --default
 mise install
 
 # macOS system settings (Dock, Finder, keyboard, trackpad, ...)
-"$DOTFILES/scripts/macos-defaults"
+"$DOTFILES/scripts/mac/defaults"
 
 # personal-only setup
 if [ "$PROFILE" = personal ]; then

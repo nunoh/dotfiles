@@ -3,9 +3,9 @@ set -eu
 
 # Dump the GNOME dconf paths listed in gnome/manifest into grouped gnome/<group>.ini
 # files. Group headers are rewritten to absolute paths so each file can be restored
-# with a single `dconf load /` (see scripts/gnome-load).
+# with a single `dconf load /` (see scripts/linux/gnome-load).
 
-DOTFILES="$(cd "$(dirname "$0")/.." && pwd)"
+DOTFILES="$(cd "$(dirname "$0")/../.." && pwd)"
 DIR="$DOTFILES/gnome"
 MANIFEST="$DIR/manifest"
 

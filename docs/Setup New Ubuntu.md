@@ -5,7 +5,7 @@
 
 ```sh
 git clone https://github.com/nunoh/dotfiles ~/.dotfiles
-~/.dotfiles/scripts/setup-linux         # add --vm if inside a VM
+~/.dotfiles/scripts/linux/setup         # add --vm if inside a VM
 ```
 
 ## Manual steps after

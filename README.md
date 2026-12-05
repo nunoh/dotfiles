@@ -27,7 +27,7 @@ zsh environment, clones antidote, and switches the login shell to zsh.
 ```sh
 sudo apt install -y git
 git clone https://github.com/nunoh/dotfiles ~/.dotfiles
-~/.dotfiles/scripts/setup-server
+~/.dotfiles/scripts/linux/server
 ```
 
 ## Directories
@@ -57,7 +57,7 @@ git clone https://github.com/nunoh/dotfiles ~/.dotfiles
 App preferences for the reference-only directories live under `~/Library/...`.
 Copy them in by hand when needed.
 
-macOS system settings live in `scripts/macos-defaults`, in the style of the
+macOS system settings live in `scripts/mac/defaults`, in the style of the
 popular `.macos` file.
 
 ## Common tasks

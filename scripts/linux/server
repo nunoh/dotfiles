@@ -4,7 +4,7 @@ set -eu
 # Bootstrap a fresh Debian/Ubuntu server: install base packages,
 # symlink dotfiles, switch login shell to zsh.
 
-DOTFILES="$(cd "$(dirname "$0")/.." && pwd)"
+DOTFILES="$(cd "$(dirname "$0")/../.." && pwd)"
 SUDO=$([ "$(id -u)" -eq 0 ] || echo sudo)
 
 $SUDO apt-get update

@@ -1,6 +1,6 @@
 # GNOME settings tracked in this repo, grouped into <group>.ini files.
-#   scripts/gnome-dump  reads this and writes gnome/<group>.ini
-#   scripts/gnome-load  restores every gnome/*.ini
+#   scripts/linux/gnome-dump  reads this and writes gnome/<group>.ini
+#   scripts/linux/gnome-load  restores every gnome/*.ini
 # Add a dconf path under a group (or add a new [group]) to start tracking it.
 # Find candidates with:  dconf dump / | grep '^\['
 

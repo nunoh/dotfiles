@@ -14,12 +14,12 @@ grouped into sections (`input`, `bindings`, `interface`, `extensions`). Two
 scripts move them in and out of the repo:
 
 ```sh
-scripts/gnome-dump   # capture: write the manifest paths to gnome/<group>.ini
-scripts/gnome-load   # restore: load every gnome/*.ini (run by setup-linux)
+scripts/linux/gnome-dump   # capture: write the manifest paths to gnome/<group>.ini
+scripts/linux/gnome-load   # restore: load every gnome/*.ini (run by linux/setup)
 ```
 
 Typical flow: tweak settings on machine A → `gnome-dump` → commit → on machine B
-`git pull` and `gnome-load` (or just run `setup-linux`). Group headers in each
+`git pull` and `gnome-load` (or just run `linux/setup`). Group headers in each
 `.ini` are absolute, so one file can span several subtrees and still restore with
 a single load. Settings for extensions absent on the target remain dormant.
 Interface values such as GTK, icon, and cursor themes are applied literally, so

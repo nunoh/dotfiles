@@ -2,7 +2,7 @@
 
 The Mac backs up to bee with Time Machine, once a week. bee then copies the
 backup to B2 every night. The goal is insurance: get most files back if the
-Mac is lost. A new Mac is a fresh install with `setup-mac`, not a restore.
+Mac is lost. A new Mac is a fresh install with `mac/setup`, not a restore.
 
 Server side (dataset, share, B2 copy): `pve/backups/time-machine.md` in the
 bee repo.
@@ -14,7 +14,7 @@ The data volume (home folder, `/Library`, `/opt/homebrew/etc`,
 
 - **Time Machine's own exclusions:** caches, swap, temp files, the macOS
   system volume.
-- **[`scripts/tm-exclude`](../scripts/tm-exclude):** apps, Homebrew packages,
+- **[`scripts/mac/tm-exclude`](../scripts/mac/tm-exclude):** apps, Homebrew packages,
   toolchains, package stores, model downloads, cloud-synced folders
   (iCloud Drive), MacPorts (`/opt/local`) and large browser and Electron
   app data. Dropbox (`~/Library/CloudStorage`) stays in, so `~/Dropbox/Trunk`
@@ -32,7 +32,7 @@ Estimate (2026-11-15): ~38 GB of a 177 GB data volume.
    ```sh
    brew install asimov
    brew services start asimov     # runs daily, adds sticky exclusions
-   ~/.dotfiles/scripts/tm-exclude
+   ~/.dotfiles/scripts/mac/tm-exclude
    ```
 
 2. Destination: System Settings → General → Time Machine → Add Backup Disk
@@ -72,7 +72,7 @@ tmutil destinationinfo                       # destination and its ID
 tmutil latestbackup                          # last finished backup
 tmutil startbackup --auto                    # back up now
 tmutil isexcluded <path>                     # check one path
-~/.dotfiles/scripts/tm-exclude --list        # fixed-path exclusions
+~/.dotfiles/scripts/mac/tm-exclude --list        # fixed-path exclusions
 sudo tmutil removeexclusion -p <path>        # undo one
 ```
 

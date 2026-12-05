@@ -10,7 +10,7 @@
 
 ```sh
 git clone https://github.com/nunoh/dotfiles ~/.dotfiles
-~/.dotfiles/scripts/setup-mac work
+~/.dotfiles/scripts/mac/setup work
 ```
 
 ## Personal
@@ -19,7 +19,7 @@ Sign into the Mac App Store first, then run:
 
 ```sh
 git clone https://github.com/nunoh/dotfiles ~/.dotfiles
-~/.dotfiles/scripts/setup-mac personal
+~/.dotfiles/scripts/mac/setup personal
 ```
 
 Personal also installs personal apps and Mac App Store apps.
@@ -29,7 +29,7 @@ command.
 
 ## Symlinks
 
-`setup-mac` runs this automatically. If setup stops early, or to refresh the
+`mac/setup` runs this automatically. If setup stops early, or to refresh the
 links, run:
 
 ```sh
@@ -49,5 +49,5 @@ git config -f ~/.gitconfig.local user.email "you@example.com"
 - Sign into the installed apps.
 - On a personal Mac, install LaunchKnife.
 - On a personal Mac, set up Time Machine to bee: run `brew services start asimov`
-  and `~/.dotfiles/scripts/tm-exclude`, then add the destination
+  and `~/.dotfiles/scripts/mac/tm-exclude`, then add the destination
   ([Time Machine.md](Time%20Machine.md)).

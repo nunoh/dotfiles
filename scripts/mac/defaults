@@ -3,7 +3,7 @@ set -eu
 
 # macOS settings, in the style of the popular .macos file. Only settings that
 # differ from the macOS defaults are here. Run it on a new or reformatted Mac:
-#   ~/.dotfiles/scripts/macos-defaults
+#   ~/.dotfiles/scripts/mac/defaults
 
 # An open System Settings window can write old values back when it closes.
 osascript -e 'tell application "System Settings" to quit' >/dev/null 2>&1 || true
