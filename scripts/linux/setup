@@ -163,6 +163,8 @@ setup_ubuntu() {
 
   # apps (snap)
   sudo snap install code --classic
+  sudo snap install ghostty --classic
+  sudo snap install obsidian --classic
   sudo snap install slack
   sudo snap install spotify
   sudo snap install vlc
@@ -250,9 +252,6 @@ echo "  - Authenticate GitHub CLI: gh auth login"
 echo "  - Set git identity: git config -f ~/.gitconfig.local user.name/user.email"
 echo "  - Copy ~/.ssh, .zsh_history from old machine"
 echo "  - Install GNOME extensions (browser-based)"
-if [ "$DISTRO" = ubuntu ]; then
-  echo "  - Install Ghostty and Obsidian (no clean apt repo — see docs)"
-fi
 echo "  - Log out and back in to pick up i2c group membership for monitor controls"
 if [ "$VM" = false ]; then
   echo "  - Reboot to activate NVIDIA drivers"
