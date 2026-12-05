@@ -6,7 +6,7 @@ set -eu
 # backup, so run this again on a new Mac. Safe to run again.
 # Build folders in ~/Code (node_modules, target, Pods, ...) are left to asimov.
 # Usage: mac/tm-exclude [--list]
-# Docs: docs/Time Machine.md
+# Docs: docs/Time-Machine.md
 
 if [ "${1:-}" = "--list" ]; then
   defaults read /Library/Preferences/com.apple.TimeMachine SkipPaths 2>/dev/null ||

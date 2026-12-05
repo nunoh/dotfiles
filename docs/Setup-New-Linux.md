@@ -1,32 +1,26 @@
-## Before a fresh install
-- [ ] check dotfiles repo for local changes
-- [ ] backup `~/.ssh`
-- [ ] backup `.zsh_history`
+# Set up a new Linux desktop
 
-```sh
-git clone https://github.com/nunoh/dotfiles ~/.dotfiles
-~/.dotfiles/scripts/linux/setup         # add --vm if inside a VM
-```
+For Ubuntu and Fedora with GNOME.
 
-## Manual steps after
-- Set git identity in `~/.gitconfig.local`:
-  ```sh
-  git config -f ~/.gitconfig.local user.name "Your Name"
-  git config -f ~/.gitconfig.local user.email "you@example.com"
-  ```
-- Restore `~/.ssh`, and `.zsh_history` from the old machine.
-- Sign into the coding agents: run `claude` and `codex` once to authenticate.
-- Install GNOME extensions (browser-based) — see [`gnome/README.md`](../gnome/README.md).
-- Install apps with no clean apt repo:
-  - [Ghostty](https://ghostty.org/docs/install/binary#linux)
-  - [Obsidian](https://obsidian.md/download)
-- Log out and back in to pick up `i2c` group membership, then verify monitor
-  controls (enable `DDC/CI` in the monitor's on-screen menu if needed):
-  ```sh
-  ddcutil detect
-  ddcutil getvcp 10        # read brightness
-  ddcutil setvcp 10 60     # set brightness
-  ```
-  Use `ddcui` for a standalone GUI, or the ddcutil GNOME extension for top-bar
-  sliders (see [`gnome/README.md`](../gnome/README.md)).
-- Bare metal only: reboot to activate NVIDIA drivers (`nvidia-smi` to verify).
+## Before
+
+- Push dotfile changes.
+- Back up `~/.ssh` and `~/.zsh_history`.
+
+## Setup
+
+- Bare metal: `~/.dotfiles/scripts/linux/setup`
+- VM: `~/.dotfiles/scripts/linux/setup --vm`
+
+## After
+
+Every machine:
+
+- Restore `~/.ssh` and `~/.zsh_history`.
+- Install the GNOME extensions ([gnome/README.md](../gnome/README.md)).
+
+Bare metal:
+
+- Reboot for the NVIDIA drivers. Check with `nvidia-smi`.
+- Log out and in, then check the monitor controls with `ddcutil detect`.
+  If it fails, turn on DDC/CI in the monitor menu.

@@ -12,4 +12,4 @@ cmux/.config/cmux/cmux.*.bak
 zsh/.zshrc
 
 # Personal notes kept in this folder but never published with the dotfiles.
-docs/Ubuntu Network Benchmark.md
+docs/Ubuntu-Network-Benchmark.md

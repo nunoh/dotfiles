@@ -1,72 +1,43 @@
 # Time Machine
 
-The Mac backs up to a network share with Time Machine, once a week. The goal
-is insurance: get most files back if the Mac is lost. A new Mac is a fresh
-install with `mac/setup`, not a restore.
+Weekly backup to a network share. It is insurance against a lost Mac.
+A new Mac gets a fresh `mac/setup`, not a restore.
 
-## What is backed up
+## Exclusions
 
-The data volume (home folder, `/Library`, `/opt/homebrew/etc`,
-`/opt/homebrew/var`, `/etc`) without:
-
-- **Time Machine's own exclusions:** caches, swap, temp files, the macOS
-  system volume.
-- **[`scripts/mac/tm-exclude`](../scripts/mac/tm-exclude):** apps, Homebrew packages,
-  toolchains, package stores, model downloads, cloud-synced folders
-  (iCloud Drive), MacPorts (`/opt/local`) and large browser and Electron
-  app data. Dropbox (`~/Library/CloudStorage`) stays in, so `~/Dropbox/Trunk`
-  is backed up; only the Dropbox app data is excluded. `~/PKB` is in too.
-- **[asimov](https://github.com/AsimovMac/asimov):** dependency folders next
-  to their project file, such as `node_modules` (`package.json`), `target`
-  (`Cargo.toml`) and `Pods` (`Podfile`).
+- [`scripts/mac/tm-exclude`](../scripts/mac/tm-exclude): apps, toolchains,
+  caches, and cloud-synced folders
+- [asimov](https://github.com/AsimovMac/asimov): `node_modules`, `target`,
+  `Pods`, and other dependency folders
 
 ## Setup
 
-1. Exclusions and asimov:
-
-   ```sh
-   brew install asimov
-   brew services start asimov     # runs daily, adds sticky exclusions
-   ~/.dotfiles/scripts/mac/tm-exclude
-   ```
-
-2. Destination: System Settings → General → Time Machine → Add Backup Disk
-   → the network share. If it does not show, connect to it once in Finder
-   (`smb://<server>/<share>`).
-3. Options: **Back up frequency → Automatically Every Week**. Optionally
-   turn on encryption for the backup.
-4. First backup on wired Ethernet (it copies everything once):
-
-   ```sh
-   caffeinate -i tmutil startbackup --block
-   ```
-
-## Folders asimov does not know
-
-For a build folder with a generic name (`dist`, `build`, `release`), add a
-sticky exclusion once. It stays on the folder, also when you move it:
-
 ```sh
-tmutil addexclusion ~/Code/<repo>/release
+brew install asimov
+brew services start asimov
+~/.dotfiles/scripts/mac/tm-exclude
 ```
 
-## Browse and restore
+1. System Settings → General → Time Machine → Add Backup Disk → the share.
+   If it does not show, connect once in Finder (`smb://<server>/<share>`).
+2. Set **Back up frequency** to **Automatically Every Week**.
+3. Run the first backup on Ethernet:
+   `caffeinate -i tmutil startbackup --block`
 
-- **Mac still works:** Finder → the folder → Time Machine in the menu bar →
-  Browse Time Machine Backups.
-- **Other Mac:** connect to the share and open the `.sparsebundle`. It mounts
-  as a disk with one folder per backup.
+## Restore
+
+- Same Mac: Time Machine menu → Browse Time Machine Backups.
+- Other Mac: open the `.sparsebundle` on the share.
 
 ## Commands
 
 ```sh
-tmutil destinationinfo                       # destination and its ID
-tmutil latestbackup                          # last finished backup
-tmutil startbackup --auto                    # back up now
-tmutil isexcluded <path>                     # check one path
-~/.dotfiles/scripts/mac/tm-exclude --list        # fixed-path exclusions
-sudo tmutil removeexclusion -p <path>        # undo one
+tmutil latestbackup                        # last backup
+tmutil startbackup --auto                  # back up now
+tmutil isexcluded <path>                   # check a path
+tmutil addexclusion <path>                 # exclude a folder (sticky)
+sudo tmutil removeexclusion -p <path>      # undo a fixed-path exclusion
+~/.dotfiles/scripts/mac/tm-exclude --list  # list fixed-path exclusions
 ```
 
-`tmutil` needs Full Disk Access for the terminal app for some commands
-(System Settings → Privacy & Security → Full Disk Access).
+Some `tmutil` commands need Full Disk Access for the terminal app.
