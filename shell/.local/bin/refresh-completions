@@ -4,18 +4,18 @@ set -u
 umask 077
 
 if [[ $# -eq 0 ]]; then
-  set -- tickoist litenv
+  set -- tickoist litenv nh
 fi
 
 for tool in "$@"; do
   case "$tool" in
-    tickoist|litenv) ;;
+    tickoist|litenv|nh) ;;
     -h|--help)
-      echo "Usage: refresh-completions [tickoist|litenv ...]"
+      echo "Usage: refresh-completions [tickoist|litenv|nh ...]"
       exit 0
       ;;
     *)
-      echo "Unsupported completion: $tool (choose tickoist or litenv)" >&2
+      echo "Unsupported completion: $tool (choose tickoist, litenv, or nh)" >&2
       exit 2
       ;;
   esac

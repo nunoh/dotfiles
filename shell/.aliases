@@ -62,5 +62,6 @@ alias dots='cd ~/.dotfiles'
 alias desk='cd ~/Desktop'
 alias digi='cd ~/Code/digi'
 alias tmp='cd ~/Code/tmp'
-alias nh='cd ~/Code/nh'
+# `nh` is nh-cli (~/Code/nh/nh-cli/bin/nh). Jump to the tree with zoxide or:
+alias cdnh='cd ~/Code/nh'
 alias pkb='cd ~/PKB'
