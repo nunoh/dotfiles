@@ -1,0 +1,61 @@
+#!/bin/bash
+# netpref — choose which connection carries traffic when Wi-Fi and Ethernet are both up.
+#
+#   netpref status   print "wifi <dev>" or "wired <dev>" (or "none") for the route in use
+#   netpref wifi     prefer Wi-Fi     (Ethernet stays up as a fallback)
+#   netpref wired    prefer Ethernet  (Wi-Fi stays up as a fallback)
+#   netpref toggle   switch to the other one
+#
+# Works by setting NetworkManager route metrics (lower wins). The change applies
+# immediately without reconnecting and is saved, so it survives a reboot.
+
+set -u
+
+PREFERRED=50
+FALLBACK=700
+
+devices() {
+  # Prints the first connected device of the given type (ethernet|wifi).
+  nmcli -t -f DEVICE,TYPE,STATE device 2>/dev/null |
+    awk -F: -v t="$1" '$2==t && $3=="connected" {print $1; exit}'
+}
+
+set_metric() {
+  local dev=$1 metric=$2 con
+  [ -n "$dev" ] || return 0
+  nmcli device modify "$dev" ipv4.route-metric "$metric" ipv6.route-metric "$metric" >/dev/null
+  con=$(nmcli -g GENERAL.CONNECTION device show "$dev" 2>/dev/null)
+  [ -n "$con" ] && nmcli connection modify "$con" ipv4.route-metric "$metric" ipv6.route-metric "$metric" >/dev/null
+}
+
+status() {
+  local dev
+  dev=$(ip route get 1.1.1.1 2>/dev/null | grep -oP 'dev \K\S+')
+  if [ -z "$dev" ]; then echo none; return; fi
+  if [ "$dev" = "$(devices wifi)" ]; then echo "wifi $dev"
+  elif [ "$dev" = "$(devices ethernet)" ]; then echo "wired $dev"
+  else echo "other $dev"
+  fi
+}
+
+prefer() {
+  local wired wifi
+  wired=$(devices ethernet)
+  wifi=$(devices wifi)
+  case $1 in
+    wifi)  set_metric "$wifi" $PREFERRED; set_metric "$wired" $FALLBACK ;;
+    wired) set_metric "$wired" $PREFERRED; set_metric "$wifi" $FALLBACK ;;
+  esac
+  status
+}
+
+case ${1:-status} in
+  status) status ;;
+  wifi|wired) prefer "$1" ;;
+  toggle)
+    case $(status) in
+      wired*) prefer wifi ;;
+      *)      prefer wired ;;
+    esac ;;
+  *) echo "usage: netpref [status|wifi|wired|toggle]" >&2; exit 2 ;;
+esac

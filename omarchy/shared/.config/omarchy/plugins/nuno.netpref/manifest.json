@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "nuno.netpref",
+  "name": "Network Preference",
+  "version": "1.0.0",
+  "author": "nuno",
+  "description": "Shows whether traffic goes over Wi-Fi or Ethernet, and switches the preferred one with a click",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Network Preference",
+    "description": "Wi-Fi / Ethernet preference toggle",
+    "category": "Network",
+    "allowMultiple": false
+  }
+}

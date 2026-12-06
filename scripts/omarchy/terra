@@ -1,0 +1,10 @@
+#!/bin/bash
+# terra: the x86 desktop with the RTX 5070 Ti. Games, game streaming and
+# local models.
+
+omarchy pkg add \
+  spotify \
+  steam \
+  sunshine \
+  lmstudio-bin ||
+  echo "Some terra packages could not be installed; continuing." >&2
