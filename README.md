@@ -102,7 +102,7 @@ stow -d omarchy -t ~ -D shared             # uninstall
 
 ## Reference only
 
-Copy by hand when needed.
+Not linked. Copy or consult when needed.
 
 - `firefox` — `userChrome.css`
 - `cheatsheets`
