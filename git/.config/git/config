@@ -1,3 +1,8 @@
+# Omarchy's git defaults, on Omarchy machines. Git skips a missing include,
+# so this does nothing elsewhere. The settings below override it.
+[include]
+	path = /usr/share/omarchy/config/git/config
+
 [alias]
 	s = status -s
 	co = checkout
