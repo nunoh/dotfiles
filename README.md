@@ -4,6 +4,16 @@ Personal dotfiles, managed with stow.
 
 ## Install
 
+Get git:
+
+| System          | Command                             |
+| --------------- | ----------------------------------- |
+| Mac             | `xcode-select --install`            |
+| Ubuntu / Debian | `sudo apt install -y git curl`      |
+| Fedora          | `sudo dnf install -y git`           |
+
+Then clone the repo:
+
 ```sh
 git clone https://github.com/nunoh/dotfiles ~/.dotfiles
 cd ~/.dotfiles
