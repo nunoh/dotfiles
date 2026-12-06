@@ -100,9 +100,7 @@ Omarchy packages live in `omarchy/`: `stow -d omarchy -t ~ --no-folding shared`.
 Copy by hand when needed.
 
 - `firefox` — `userChrome.css`
-- `iterm`
 - `sublime`
-- `vscode`
 - `cheatsheets`
 - `img`
 
