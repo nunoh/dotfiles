@@ -71,20 +71,20 @@ Setup prints them at the end. The guides have them too:
 
 Folders that `scripts/bootstrap` links into your home folder.
 
-- `zsh` — shell startup, plugins
-- `shell` — aliases, exports, functions
-- `git` — config, ignore rules
-- `vim`
-- `tmux`
-- `ghostty`
-- `zed`
-- `mise` — Node version
 - `cmux` — macOS only
+- `ghostty`
+- `git` — config, ignore rules
 - `hammerspoon` — macOS only
-- `mackup` — app settings through Dropbox, macOS only
 - `linux` — Linux desktop extras
+- `mackup` — app settings through Dropbox, macOS only
+- `mise` — Node version
 - `omarchy/shared` — Omarchy, both machines
 - `omarchy/terra` — Omarchy, terra only
+- `shell` — aliases, exports, functions
+- `tmux`
+- `vim`
+- `zed`
+- `zsh` — shell startup, plugins
 
 ```sh
 stow tmux          # install
