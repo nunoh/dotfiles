@@ -93,7 +93,12 @@ stow -R tmux       # restow
 stow -n -v tmux    # dry run
 ```
 
-Omarchy packages live in `omarchy/`: `stow -d omarchy -t ~ --no-folding shared`.
+Omarchy packages live in `omarchy/`:
+
+```sh
+stow -d omarchy -t ~ --no-folding shared   # install
+stow -d omarchy -t ~ -D shared             # uninstall
+```
 
 ## Reference only
 
