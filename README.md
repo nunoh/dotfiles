@@ -114,7 +114,6 @@ macOS system settings live in `scripts/mac/defaults`.
 
 - `~/.zprofile` and `~/.zshrc` are machine-local and source `zsh/*.shared`.
 - Node uses mise (fnm as a fallback). Python uses uv.
-- After updating Tickoist, litenv or nh, run `refresh-completions` to update their zsh tab completion.
 - `cmux.json` is git-ignored because it holds a password.
   Update `cmux.json.example` by hand.
 - `scripts/bootstrap` backs up real files over stowed links as `*.pre-stow.bak`.
