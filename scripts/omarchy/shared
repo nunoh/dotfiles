@@ -11,6 +11,7 @@ omarchy pkg add \
   omazed \
   ttf-firacode-nerd \
   ttf-ia-writer \
+  ttf-liberation \
   noto-fonts-cjk \
   claude-code \
   opencode \
@@ -28,6 +29,12 @@ omarchy pkg add \
   echo "Some shared packages could not be installed; continuing." >&2
 
 "$DOTFILES/scripts/bootstrap"
+
+# Look: theme, icons and font. Omarchy keeps these as machine state, not
+# config, so set them here.
+omarchy theme set solitude || echo "Could not set the theme; continuing." >&2
+omarchy icons set original || echo "Could not set the icons; continuing." >&2
+omarchy font set "Liberation Mono" || echo "Could not set the font; continuing." >&2
 
 # OWE refreshes the wallpaper when the theme changes.
 if [ ! -e "$HOME/.config/omarchy/hooks/theme-set.d/10-owe-sync" ]; then

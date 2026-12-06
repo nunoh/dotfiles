@@ -17,7 +17,8 @@
 | mac     | `~/.dotfiles/scripts/omarchy/setup mac`   | Spotify web app                        |
 
 Shared: dev tools, Zed, Ghostty, coding agents, fonts, voxtype, Firefox,
-Tailscale, OWE. Then `bootstrap`, the OWE theme hook, the radio-atlas plugin.
+Tailscale, OWE. Then `bootstrap`, the theme, icons and font, the OWE theme
+hook, and the radio-atlas plugin.
 
 ## After
 
