@@ -1,0 +1,45 @@
+#!/bin/bash
+# Every Omarchy machine: packages, dotfiles, theme hooks and shell plugins.
+
+omarchy pkg add \
+  zsh \
+  stow \
+  github-cli \
+  htop \
+  ghostty \
+  zed \
+  omazed \
+  ttf-firacode-nerd \
+  ttf-ia-writer \
+  noto-fonts-cjk \
+  claude-code \
+  opencode \
+  openai-codex \
+  claude-desktop \
+  openai-codex-desktop \
+  voxtype-bin \
+  clang \
+  llvm \
+  firefox \
+  mpv \
+  tailscale \
+  owe \
+  owe-lockfeed ||
+  echo "Some shared packages could not be installed; continuing." >&2
+
+"$DOTFILES/scripts/bootstrap"
+
+# OWE refreshes the wallpaper when the theme changes.
+if [ ! -e "$HOME/.config/omarchy/hooks/theme-set.d/10-owe-sync" ]; then
+  omarchy hook install theme-set /usr/share/owe/10-owe-sync ||
+    echo "Could not install the OWE theme hook; continuing." >&2
+fi
+
+# Zed theme sync (`omazed setup`) is left out for now: omazed rewrites
+# ~/.config/zed/settings.json, which replaces the stowed link.
+
+# Third-party shell plugins. shell.json already places them on the bar.
+if [ ! -e "$HOME/.config/omarchy/plugins/akshar.radio-atlas" ]; then
+  omarchy plugin add https://github.com/AksharP5/omarchy-radio-atlas.git --yes ||
+    echo "Could not add the radio-atlas plugin; continuing." >&2
+fi

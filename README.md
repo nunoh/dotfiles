@@ -1,39 +1,62 @@
 # dotfiles
 
-Personal dotfiles, managed with stow.
+Personal dotfiles, managed with stow, and setup scripts for a fully configured machine.
 
 ## Install
 
-Get git:
+### Prerequisite: git
 
-| System          | Command                             |
-| --------------- | ----------------------------------- |
-| Mac             | `xcode-select --install`            |
-| Ubuntu / Debian | `sudo apt install -y git curl`      |
-| Fedora          | `sudo dnf install -y git`           |
+| System          | Command                        |
+| --------------- | ------------------------------ |
+| Mac             | `xcode-select --install`       |
+| Omarchy         | already installed              |
+| Ubuntu / Debian | `sudo apt install -y git curl` |
+| Fedora          | `sudo dnf install -y git`      |
 
-Then clone the repo:
+### 1. Clone the repo
 
 ```sh
 git clone https://github.com/nunoh/dotfiles ~/.dotfiles
 cd ~/.dotfiles
 ```
 
-Then run the setup for the machine:
+### 2. Run the setup for the machine
 
-| Machine                 | Command                      |
-| ----------------------- | ---------------------------- |
-| Mac (work)              | `scripts/mac/setup work`     |
-| Mac (personal)*         | `scripts/mac/setup personal` |
-| Mac (server)*           | `scripts/mac/setup server`   |
-| Ubuntu / Fedora desktop | `scripts/linux/setup`        |
-| Ubuntu / Fedora VM      | `scripts/linux/setup --vm`   |
-| Debian / Ubuntu server  | `scripts/linux/server`       |
-| Symlinks only           | `scripts/bootstrap`          |
+#### Mac
+
+| Machine         | Command                      |
+| --------------- | ---------------------------- |
+| Mac (work)      | `scripts/mac/setup work`     |
+| Mac (personal)* | `scripts/mac/setup personal` |
+| Mac (server)*   | `scripts/mac/setup server`   |
 
 \* Sign into the App Store first. Setup installs Xcode from it.
 
-Git and GitHub (optional):
+#### Omarchy
+
+| Machine                | Command                       |
+| ---------------------- | ----------------------------- |
+| Omarchy (terra)        | `scripts/omarchy/setup terra` |
+| Omarchy (mac)          | `scripts/omarchy/setup mac`   |
+
+#### Ubuntu / Fedora / Debian
+
+| Machine                 | Command                    |
+| ----------------------- | -------------------------- |
+| Ubuntu / Fedora desktop | `scripts/linux/setup`      |
+| Ubuntu / Fedora VM      | `scripts/linux/setup --vm` |
+| Debian / Ubuntu server  | `scripts/linux/server`     |
+
+#### Symlinks only
+
+| Machine       | Command             |
+| ------------- | ------------------- |
+| Symlinks only | `scripts/bootstrap` |
+
+### 3. Do the steps after setup
+
+Setup prints them at the end. The [guides](#guides) list them too, with the
+steps before setup. Git and GitHub, if setup did not ask:
 
 ```sh
 git config --global user.name "Your Name"
@@ -43,8 +66,16 @@ gh auth login
 
 ## Guides
 
-- [Setup New Mac](docs/Setup-New-Mac.md) — steps before and after setup
-- [Setup New Linux](docs/Setup-New-Linux.md) — steps before and after setup
+### Setting up a new machine
+
+Steps before and after setup:
+
+- [Mac](docs/Setup-New-Mac.md)
+- [Linux](docs/Setup-New-Linux.md)
+- [Omarchy](docs/Setup-New-Omarchy.md)
+
+### Other
+
 - [Time Machine](docs/Time-Machine.md) — Mac backups
 - [GNOME](gnome/README.md) — settings sync and extensions
 
@@ -62,6 +93,8 @@ gh auth login
 - `hammerspoon` — macOS only
 - `mackup` — app settings through Dropbox, macOS only
 - `linux` — Linux desktop extras
+- `omarchy/shared` — Omarchy: Hyprland, bar, plugins, foot, `netpref` (stowed from `omarchy/`)
+- `omarchy/terra` — terra only: monitors
 
 ```sh
 stow tmux          # install

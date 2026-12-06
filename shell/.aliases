@@ -21,6 +21,11 @@ if command -v cmux >/dev/null 2>&1; then
 	alias co='cmux open'
 fi
 
+# Arch packages Zed's CLI as `zeditor`; macOS installs it as `zed`.
+if ! command -v zed >/dev/null 2>&1 && command -v zeditor >/dev/null 2>&1; then
+	alias zed='zeditor'
+fi
+
 # this is aliasing for a fancy git log I don't need, but need the coreutils ls version, prefixed with g
 unalias gls >/dev/null 2>/dev/null
 unalias gs >/dev/null 2>/dev/null # don't want git stash

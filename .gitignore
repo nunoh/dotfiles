@@ -13,3 +13,7 @@ zsh/.zshrc
 
 # Personal notes kept in this folder but never published with the dotfiles.
 docs/Ubuntu-Network-Benchmark.md
+
+# Swift toolchain installer downloads, not dotfiles.
+swiftly
+swiftly-x86_64.tar.gz

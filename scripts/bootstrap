@@ -104,7 +104,8 @@ stow_packages() {
     remove_package_targets "$package"
   done
 
-  stow --target="$HOME" --restow "$@"
+  # shellcheck disable=SC2086
+  stow --target="$HOME" --restow ${STOW_FLAGS:-} "$@"
 }
 
 # ~/.gitconfig is a real, machine-local file: identity and settings that tools
@@ -134,6 +135,21 @@ case "$(uname -s)" in
   Linux)
     # shellcheck disable=SC2086
     stow_packages $LINUX
+
+    # Omarchy: the shared desktop config, plus this machine's package
+    # (omarchy/<machine>) when there is one. The machine comes from
+    # OMARCHY_MACHINE (set by scripts/omarchy/setup) or the hostname.
+    # --no-folding links files one by one, so Omarchy's own files in
+    # ~/.config/hypr and ~/.config/omarchy never land in the repo.
+    if command -v omarchy >/dev/null 2>&1; then
+      machine=${OMARCHY_MACHINE:-$(uname -n)}
+      omarchy_packages=shared
+      if [ "$machine" != shared ] && [ -d "$DOTFILES/omarchy/$machine" ]; then
+        omarchy_packages="shared $machine"
+      fi
+      # shellcheck disable=SC2086
+      (cd "$DOTFILES/omarchy" && STOW_FLAGS=--no-folding stow_packages $omarchy_packages)
+    fi
     ;;
 esac
 

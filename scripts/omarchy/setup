@@ -1,0 +1,84 @@
+#!/bin/bash
+set -eu
+
+# Full setup for a fresh Omarchy machine. Runs the shared layer, then the
+# machine's own layer, sourced in order so they share one shell.
+#
+#   terra  the desktop (x86, NVIDIA): games, game streaming, local models
+#   mac    the Apple Silicon Mac (Arm)
+#
+# Usage: omarchy/setup [terra|mac] [--steps]
+# Without a machine, the hostname picks it when it matches one.
+
+usage() {
+  echo "Usage: omarchy/setup [terra|mac] [--steps]" >&2
+  exit 2
+}
+
+DOTFILES="$(cd "$(dirname "$0")/../.." && pwd)"
+
+MACHINE=""
+STEPS_ONLY=false
+for arg do
+  case "$arg" in
+    --steps) STEPS_ONLY=true ;;
+    terra | mac) MACHINE=$arg ;;
+    *) usage ;;
+  esac
+done
+
+if [ -z "$MACHINE" ]; then
+  host=$(uname -n)
+  [ -f "$DOTFILES/scripts/omarchy/$host" ] && [ "$host" != setup ] && [ "$host" != shared ] && MACHINE=$host
+fi
+[ -n "$MACHINE" ] || usage
+
+if ! command -v omarchy >/dev/null 2>&1; then
+  echo "Omarchy not found. Install Omarchy first: https://omarchy.org" >&2
+  exit 1
+fi
+
+# bootstrap stows omarchy/<machine> when it exists.
+export OMARCHY_MACHINE=$MACHINE
+
+if [ "$STEPS_ONLY" = false ]; then
+  for layer in shared "$MACHINE"; do
+    echo "==> $layer"
+    # shellcheck source=/dev/null
+    . "$DOTFILES/scripts/omarchy/$layer"
+  done
+
+  omarchy restart shell >/dev/null 2>&1 || true
+  hyprctl reload >/dev/null 2>&1 || true
+  if [ -n "$(hyprctl configerrors 2>/dev/null | grep -v '^$' || true)" ]; then
+    echo "Hyprland reports config errors; run \`hyprctl configerrors\`." >&2
+  fi
+fi
+
+# Manual steps, in order. Keep in sync with docs/Setup-New-Omarchy.md.
+STEPS=(
+  "Set up git and GitHub:"$'\n'"gh auth login"$'\n'"git config --global user.name \"Your Name\""$'\n'"git config --global user.email \"you@example.com\""
+  "Sign into Tailscale: sudo tailscale up"
+  "Sign into the browser"
+)
+STEPS+=("Optional: copy \`~/.ssh\` and \`~/.zsh_history\` from the old machine")
+if [ "$MACHINE" = terra ]; then
+  STEPS+=("Optional: turn Secure Boot back on with \`omarchy setup security secure boot\`")
+fi
+
+echo ""
+echo "Setup complete ($MACHINE). Do these steps in order:"
+echo "(To show these steps again, run \`scripts/omarchy/setup $MACHINE --steps\`)"
+i=1
+for step in "${STEPS[@]}"; do
+  first=true
+  while IFS= read -r line; do
+    if [ "$first" = true ]; then
+      echo "  $i. $line"
+      first=false
+    else
+      echo "       $line"
+    fi
+  done <<<"$step"
+  i=$((i + 1))
+done

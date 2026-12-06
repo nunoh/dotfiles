@@ -1,0 +1,9 @@
+#!/bin/bash
+# mac: the Apple Silicon Mac (Arm). Spotify has no Arm Linux build, so it
+# runs as a web app.
+
+if [ ! -e "$HOME/.local/share/applications/Spotify.desktop" ]; then
+  omarchy webapp install "Spotify" https://open.spotify.com \
+    https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/spotify.png ||
+    echo "Could not install the Spotify web app; continuing." >&2
+fi
