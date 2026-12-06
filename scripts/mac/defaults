@@ -67,6 +67,7 @@ defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadFourFi
 # --- Appearance and windows -------------------------------------------------
 
 defaults write NSGlobalDomain AppleInterfaceStyle -string Dark
+defaults write NSGlobalDomain AppleInterfaceStyleSwitchesAutomatically -bool false # not Auto
 defaults write NSGlobalDomain AppleActionOnDoubleClick -string Maximize # title bar double-click
 defaults write com.apple.WindowManager GloballyEnabled -bool false     # Stage Manager off
 defaults write com.apple.WindowManager EnableTiledWindowMargins -bool false
@@ -110,4 +111,4 @@ fi
 for app in Dock Finder SystemUIServer; do
   killall "$app" >/dev/null 2>&1 || true
 done
-echo "Done. Log out and in for keyboard and trackpad changes."
+echo "Done. Log out and in to apply keyboard, trackpad, and app settings."
