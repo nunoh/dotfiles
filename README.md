@@ -78,8 +78,8 @@ Folders that `scripts/bootstrap` links into your home folder.
 | `git`            | All             | Config, ignore rules                          |
 | `mise`           | All             | Node version                                  |
 | `zed`            | All             | On Omarchy, a local copy of the settings      |
-| `vim`            | All             |                                               |
-| `tmux`           | All             |                                               |
+| `vim`            | All             | Minimal editing defaults                      |
+| `tmux`           | All             | Mouse, vim-style panes, status bar, plugins   |
 | `ghostty`        | All but Omarchy | Omarchy manages it                            |
 | `hammerspoon`    | macOS           | Browser routing, Spaces, app hotkeys          |
 | `cmux`           | macOS           | Settings, workspace and pane scripts          |
