@@ -15,7 +15,11 @@ if ! command -v stow >/dev/null 2>&1; then
   exit 1
 fi
 
-COMMON="zsh git vim shell ghostty tmux zed mise"
+COMMON="zsh git vim shell tmux zed mise"
+# Omarchy manages Ghostty's config itself (theme colors, font).
+if ! command -v omarchy >/dev/null 2>&1; then
+  COMMON="$COMMON ghostty"
+fi
 MAC="hammerspoon cmux mackup"
 LINUX="linux"
 
