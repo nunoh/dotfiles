@@ -53,6 +53,8 @@ cd ~/.dotfiles
 | ------------- | ------------------- |
 | Symlinks only | `scripts/bootstrap` |
 
+Links the dotfiles and sets up zsh. Installs no packages or apps.
+
 ### 3. Do the after-setup steps
 
 Setup prints them at the end. The guides have them too:
@@ -60,12 +62,14 @@ Setup prints them at the end. The guides have them too:
 #### Guides
 
 - [Mac](docs/Setup-New-Mac.md)
-- [Linux](docs/Setup-New-Linux.md)
 - [Omarchy](docs/Setup-New-Omarchy.md)
+- [Linux](docs/Setup-New-Linux.md)
 - [Time Machine](docs/Time-Machine.md) — Mac backups
 - [GNOME](gnome/README.md) — settings sync and extensions
 
 ## Stowed packages
+
+Folders that `scripts/bootstrap` links into your home folder.
 
 - `zsh` — shell startup, plugins
 - `shell` — aliases, exports, functions
@@ -102,14 +106,13 @@ Copy by hand when needed.
 - `cheatsheets`
 - `img`
 
-`scripts/linux/setup` copies `keyd` to `/etc/keyd`.
 macOS system settings live in `scripts/mac/defaults`.
 
 ## Notes
 
 - `~/.zprofile` and `~/.zshrc` are machine-local and source `zsh/*.shared`.
 - Node uses mise (fnm as a fallback). Python uses uv.
-- Run `refresh-completions` after you update Tickoist, litenv or nh.
+- After updating Tickoist, litenv or nh, run `refresh-completions` to update their zsh tab completion.
 - `cmux.json` is git-ignored because it holds a password.
   Update `cmux.json.example` by hand.
 - `scripts/bootstrap` backs up real files over stowed links as `*.pre-stow.bak`.
