@@ -105,7 +105,6 @@ stow -d omarchy -t ~ -D shared             # uninstall
 Copy by hand when needed.
 
 - `firefox` — `userChrome.css`
-- `sublime`
 - `cheatsheets`
 - `img`
 
