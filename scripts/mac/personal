@@ -31,3 +31,18 @@ mas install 363738376 409035833 ||
 
 note "Install own builds not on brew: LaunchKnife"
 note "Time Machine: brew services start asimov, scripts/mac/tm-exclude, add the destination"
+
+# LaunchKnife, from the latest release of a private repo: needs `gh auth login`.
+# Skipped once installed, because the app updates itself.
+if [ ! -d /Applications/LaunchKnife.app ] && gh auth status >/dev/null 2>&1; then
+  tmp=$(mktemp -d)
+  if gh release download -R nunoh/LaunchKnife -p '*_aarch64.dmg' -D "$tmp" &&
+    hdiutil attach -quiet -nobrowse -mountpoint "$tmp/mnt" "$tmp"/*.dmg; then
+    cp -R "$tmp/mnt/LaunchKnife.app" /Applications/ ||
+      echo "Could not copy LaunchKnife; continuing." >&2
+    hdiutil detach -quiet "$tmp/mnt" || true
+  else
+    echo "Could not download LaunchKnife; continuing." >&2
+  fi
+  rm -rf "$tmp"
+fi
