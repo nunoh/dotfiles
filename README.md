@@ -87,7 +87,7 @@ Folders that `scripts/bootstrap` links into your home folder.
 | `cmux`           | macOS           | Settings, workspace and pane scripts          |
 | `mackup`         | macOS           | App settings through Dropbox                  |
 | `omarchy/shared` | Omarchy         | Hyprland, bar, menu, foot, `netpref`, plugins |
-| `omarchy/pc`     | Omarchy, PC     | Hyprland monitors                             |
+| `omarchy/pc`     | Omarchy, PC     | Hyprland monitors, keyboard                   |
 | `linux`          | Linux           | Desktop extras                                |
 
 To link or unlink one package manually, from `~/.dotfiles`:
@@ -111,10 +111,12 @@ stow -d omarchy -t ~ -D shared             # uninstall
 Not linked. Copy or consult when needed.
 
 - `firefox` — `userChrome.css`
+- `iterm`
 - `cheatsheets`
 - `img`
 
 macOS system settings live in `scripts/mac/defaults`.
+`scripts/linux/setup` copies `keyd` to `/etc/keyd`.
 
 ## Notes
 
@@ -123,4 +125,4 @@ macOS system settings live in `scripts/mac/defaults`.
 - `cmux.json` is git-ignored because it holds a password.
   Update `cmux.json.example` by hand.
 - `scripts/bootstrap` backs up real files over stowed links as `*.pre-stow.bak`.
-- Omarchy: machine-local Hyprland extras go in `~/.config/hypr/local.lua`.
+- Omarchy: machine Hyprland settings go in `hypr/machine.lua`, local ones in `~/.config/hypr/local.lua`.

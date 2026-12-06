@@ -46,6 +46,6 @@ By hand:
 
 ## Notes
 
-- `omarchy/shared`: both machines. `omarchy/pc`: the PC's monitors.
+- `omarchy/shared`: both machines. `omarchy/pc`: the PC's monitors and keyboard.
 - `nuno.workspaces` clones Omarchy's widget. Its header names the merged
   Omarchy version; three-way merge after Omarchy updates.

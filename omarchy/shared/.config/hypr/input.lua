@@ -6,10 +6,9 @@
 hl.config({
   input = {
     kb_layout = "pt",
-    -- This keyboard's Alt and Win keycaps report swapped scancodes in
-    -- hardware (Win sends Alt_L, Alt sends Super_L) -- confirmed with wev.
-    -- swap_lalt_lwin undoes that at the XKB level.
-    kb_options = "caps:escape,shift:both_capslock_cancel,altwin:swap_lalt_lwin",
+    -- Caps Lock is Escape; both Shifts together toggle real Caps Lock.
+    -- A machine can add options in hypr/machine.lua.
+    kb_options = "caps:escape,shift:both_capslock_cancel",
   },
 })
 

@@ -146,7 +146,7 @@ for number = 1, 9 do
   o.bind("CTRL + " .. key, "Switch to workspace " .. number, o.workspaces.focus(number))
 end
 
--- LaunchKnife launcher (was: oma-cast on ALT+SPACE, see oma-cast.lua).
+-- LaunchKnife launcher (replaced oma-cast on ALT+SPACE).
 o.bind("ALT + SPACE", "LaunchKnife", "sh -c 'date +%T.%3N >> $HOME/.cache/launchknife-diag/binds.log; exec $HOME/.local/bin/launchknife toggle'")
 
 -- Rectangle-style floating-window shortcuts.

@@ -233,6 +233,7 @@ fi
 
 # keyd config
 sudo mkdir -p /etc/keyd
+# shellcheck disable=SC2024 # the repo file is readable; only the write needs root
 sudo tee /etc/keyd/default.conf < "$DOTFILES/keyd/default.conf" >/dev/null
 sudo systemctl enable --now keyd
 

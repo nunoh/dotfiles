@@ -28,10 +28,15 @@ require("default.hypr.toggles")
 -- Add any other personal Hyprland configuration below.
 -- o.window("qemu", { workspace = "5" })
 
--- Machine-local extras that stay out of the dotfiles: ~/.config/hypr/local.lua,
--- loaded only when it exists.
-local local_config = io.open(os.getenv("HOME") .. "/.config/hypr/local.lua")
-if local_config then
-  local_config:close()
-  require("hypr.local")
+-- Optional extras, each loaded only when it exists:
+--   machine.lua  this machine's settings, stowed from omarchy/<machine>
+--   local.lua    machine-local extras that stay out of the dotfiles
+local function require_if_present(name)
+  local file = io.open(os.getenv("HOME") .. "/.config/hypr/" .. name .. ".lua")
+  if file then
+    file:close()
+    require("hypr." .. name)
+  end
 end
+require_if_present("machine")
+require_if_present("local")
