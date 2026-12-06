@@ -1,0 +1,10 @@
+#!/bin/bash
+# pc: the x86 machine with the RTX 5070 Ti. Games, game streaming and
+# local models.
+
+omarchy pkg add \
+  spotify \
+  steam \
+  sunshine \
+  lmstudio-bin ||
+  echo "Some pc packages could not be installed; continuing." >&2

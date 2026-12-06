@@ -5,16 +5,18 @@
 - On the old machine: push dotfile changes, back up `~/.ssh` and
   `~/.zsh_history`.
 - Install Omarchy ([official guide](https://omarchy.org/manual/getting-started/)):
-  - terra: [ISO](https://omarchy.org/#install) on a USB stick, Secure Boot off.
-  - mac: on macOS 15+, `brew install omacom/mac/omarchy`, then run the
+  - PC: [ISO](https://omarchy.org/#install) on a USB stick, Secure Boot off.
+  - Mac: on macOS 15+, `brew install omacom/mac/omarchy`, then run the
     Omarchy Installer ([Mac support](https://omarchy.org/manual/mac-support/)).
 
 ## Setup
 
-| Machine | Command                                   | Adds to shared                         |
-| ------- | ----------------------------------------- | -------------------------------------- |
-| terra   | `~/.dotfiles/scripts/omarchy/setup terra` | Spotify, Steam, Sunshine, LM Studio    |
-| mac     | `~/.dotfiles/scripts/omarchy/setup mac`   | Spotify web app                        |
+| Machine | Command                                   | Adds to shared                      |
+| ------- | ----------------------------------------- | ----------------------------------- |
+| PC      | `~/.dotfiles/scripts/omarchy/setup`       | Spotify, Steam, Sunshine, LM Studio |
+| Mac     | `~/.dotfiles/scripts/omarchy/setup --mac` | Spotify web app                     |
+
+On Arm, plain `setup` picks the Mac on its own.
 
 Shared: dev tools, Zed, Ghostty, coding agents, fonts, voxtype, Firefox,
 Tailscale, OWE. Then `bootstrap`, the theme, icons and font, the OWE theme
@@ -35,7 +37,7 @@ Setup prints these (`--steps` shows them again):
 2. `sudo tailscale up`
 3. Sign into the browser
 4. Optional: copy `~/.ssh` and `~/.zsh_history`
-5. terra, optional: `omarchy setup security secure boot`
+5. PC, optional: `omarchy setup security secure boot`
 
 By hand:
 
@@ -44,6 +46,6 @@ By hand:
 
 ## Notes
 
-- `omarchy/shared`: both machines. `omarchy/terra`: terra's monitors.
+- `omarchy/shared`: both machines. `omarchy/pc`: the PC's monitors.
 - `nuno.workspaces` clones Omarchy's widget. Its header names the merged
   Omarchy version; three-way merge after Omarchy updates.

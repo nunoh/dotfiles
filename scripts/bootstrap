@@ -144,11 +144,18 @@ case "$(uname -s)" in
 
     # Omarchy: the shared desktop config, plus this machine's package
     # (omarchy/<machine>) when there is one. The machine comes from
-    # OMARCHY_MACHINE (set by scripts/omarchy/setup) or the hostname.
+    # OMARCHY_MACHINE (set by scripts/omarchy/setup) or the CPU: mac on
+    # Arm, pc otherwise.
     # --no-folding links files one by one, so Omarchy's own files in
     # ~/.config/hypr and ~/.config/omarchy never land in the repo.
     if command -v omarchy >/dev/null 2>&1; then
-      machine=${OMARCHY_MACHINE:-$(uname -n)}
+      machine=${OMARCHY_MACHINE:-}
+      if [ -z "$machine" ]; then
+        case "$(uname -m)" in
+          aarch64 | arm64) machine=mac ;;
+          *) machine=pc ;;
+        esac
+      fi
       omarchy_packages=shared
       if [ "$machine" != shared ] && [ -d "$DOTFILES/omarchy/$machine" ]; then
         omarchy_packages="shared $machine"

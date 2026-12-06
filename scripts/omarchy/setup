@@ -4,14 +4,13 @@ set -eu
 # Full setup for a fresh Omarchy machine. Runs the shared layer, then the
 # machine's own layer, sourced in order so they share one shell.
 #
-#   terra  the desktop (x86, NVIDIA): games, game streaming, local models
-#   mac    the Apple Silicon Mac (Arm)
+#   pc   the default (x86, NVIDIA): games, game streaming, local models
+#   mac  the Apple Silicon Mac (Arm); picked on its own on Arm
 #
-# Usage: omarchy/setup [terra|mac] [--steps]
-# Without a machine, the hostname picks it when it matches one.
+# Usage: omarchy/setup [--mac] [--steps]
 
 usage() {
-  echo "Usage: omarchy/setup [terra|mac] [--steps]" >&2
+  echo "Usage: omarchy/setup [--mac] [--steps]" >&2
   exit 2
 }
 
@@ -22,16 +21,17 @@ STEPS_ONLY=false
 for arg do
   case "$arg" in
     --steps) STEPS_ONLY=true ;;
-    terra | mac) MACHINE=$arg ;;
+    --mac) MACHINE=mac ;;
     *) usage ;;
   esac
 done
 
 if [ -z "$MACHINE" ]; then
-  host=$(uname -n)
-  [ -f "$DOTFILES/scripts/omarchy/$host" ] && [ "$host" != setup ] && [ "$host" != shared ] && MACHINE=$host
+  case "$(uname -m)" in
+    aarch64 | arm64) MACHINE=mac ;;
+    *) MACHINE=pc ;;
+  esac
 fi
-[ -n "$MACHINE" ] || usage
 
 if ! command -v omarchy >/dev/null 2>&1; then
   echo "Omarchy not found. Install Omarchy first: https://omarchy.org" >&2
@@ -62,13 +62,15 @@ STEPS=(
   "Sign into the browser"
 )
 STEPS+=("Optional: copy \`~/.ssh\` and \`~/.zsh_history\` from the old machine")
-if [ "$MACHINE" = terra ]; then
+if [ "$MACHINE" = pc ]; then
   STEPS+=("Optional: turn Secure Boot back on with \`omarchy setup security secure boot\`")
 fi
 
 echo ""
 echo "Setup complete ($MACHINE). Do these steps in order:"
-echo "(To show these steps again, run \`scripts/omarchy/setup $MACHINE --steps\`)"
+flag=""
+[ "$MACHINE" = mac ] && flag=" --mac"
+echo "(To show these steps again, run \`scripts/omarchy/setup$flag --steps\`)"
 i=1
 for step in "${STEPS[@]}"; do
   first=true

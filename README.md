@@ -8,7 +8,7 @@ Personal dotfiles, managed with stow, and setup scripts for a fully configured m
 
 | System          | Command                        |
 | --------------- | ------------------------------ |
-| Mac             | `xcode-select --install`       |
+| macOS           | `xcode-select --install`       |
 | Omarchy         | already installed              |
 | Ubuntu / Debian | `sudo apt install -y git curl` |
 | Fedora          | `sudo dnf install -y git`      |
@@ -22,22 +22,24 @@ cd ~/.dotfiles
 
 ### 2. Run the setup for the machine
 
-#### Mac
+#### macOS
 
-| Machine         | Command                      |
-| --------------- | ---------------------------- |
-| Mac (work)      | `scripts/mac/setup work`     |
-| Mac (personal)* | `scripts/mac/setup personal` |
-| Mac (server)*   | `scripts/mac/setup server`   |
+| Machine           | Command                      |
+| ----------------- | ---------------------------- |
+| macOS (work)      | `scripts/mac/setup work`     |
+| macOS (personal)* | `scripts/mac/setup personal` |
+| macOS (server)*   | `scripts/mac/setup server`   |
 
 \* Sign into the App Store first. Setup installs Xcode from it.
 
 #### Omarchy
 
-| Machine                | Command                       |
-| ---------------------- | ----------------------------- |
-| Omarchy (terra)        | `scripts/omarchy/setup terra` |
-| Omarchy (mac)          | `scripts/omarchy/setup mac`   |
+| Machine       | Command                       |
+| ------------- | ----------------------------- |
+| Omarchy (PC)  | `scripts/omarchy/setup`       |
+| Omarchy (Mac) | `scripts/omarchy/setup --mac` |
+
+On Arm, plain `setup` picks the Mac on its own.
 
 #### Ubuntu / Fedora / Debian
 
@@ -61,10 +63,10 @@ Setup prints them at the end. The guides have them too:
 
 #### Guides
 
-- [Mac](docs/Setup-New-Mac.md)
+- [macOS](docs/Setup-New-Mac.md)
 - [Omarchy](docs/Setup-New-Omarchy.md)
 - [Linux](docs/Setup-New-Linux.md)
-- [Time Machine](docs/Time-Machine.md) — Mac backups
+- [Time Machine](docs/Time-Machine.md) — macOS backups
 - [GNOME](gnome/README.md) — settings sync and extensions
 
 ## Stowed packages
@@ -85,7 +87,7 @@ Folders that `scripts/bootstrap` links into your home folder.
 | `cmux`           | macOS           | Settings, workspace and pane scripts          |
 | `mackup`         | macOS           | App settings through Dropbox                  |
 | `omarchy/shared` | Omarchy         | Hyprland, bar, menu, foot, `netpref`, plugins |
-| `omarchy/terra`  | Omarchy, terra  | Hyprland monitors                             |
+| `omarchy/pc`     | Omarchy, PC     | Hyprland monitors                             |
 | `linux`          | Linux           | Desktop extras                                |
 
 To link or unlink one package manually, from `~/.dotfiles`:
