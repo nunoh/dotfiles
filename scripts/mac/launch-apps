@@ -1,0 +1,70 @@
+#!/bin/bash
+set -eu
+
+# Opens each app that needs first-launch setup, so it can ask
+# for permissions, sign-in, and start at login. Run it after `mackup restore`,
+# so the apps read the restored settings on their first launch. Skips apps
+# that are not installed, so one list serves every profile. Opens all apps at
+# once by default, or one at a time with a pause after each. Thaw (a menu bar
+# manager) is last, so every other menu bar item exists when it arranges them.
+
+APPS=(
+  Hammerspoon
+  Rectangle
+  Itsycal
+  Stats
+  MonitorControl
+  Flux
+  CodexBar
+  uSwitch
+  Claude
+  ChatGPT
+  cmux
+  Dropbox
+  Tailscale
+  Syncthing
+  Proxyman
+  "Notion Calendar"
+  Telegram
+  TickTick
+  Tinycast
+  OpenMausBot
+  Bionic
+  "LM Studio"
+  Antigravity
+  Spotifast
+  Feishin
+  Tickoist
+  LaunchKnife
+  Clavis
+  Thaw
+)
+
+FOUND=()
+for app in "${APPS[@]}"; do
+  if [ -d "/Applications/$app.app" ] || [ -d "$HOME/Applications/$app.app" ]; then
+    FOUND+=("$app")
+  fi
+done
+
+echo "This opens ${#FOUND[@]} apps:"
+printf '  %s\n' "${FOUND[@]}"
+read -rp "Open them all at the same time? (n opens them one at a time) [Y/n] " answer
+
+if [[ ! "$answer" =~ ^[nN] ]]; then
+  for app in "${FOUND[@]}"; do
+    [ "$app" = Thaw ] || open -a "$app"
+  done
+  # Give the other menu bar items time to appear before Thaw arranges them.
+  if printf '%s\n' "${FOUND[@]}" | grep -qx Thaw; then
+    sleep 5
+    open -a Thaw
+  fi
+  echo "Grant permissions and set each app to open at login."
+  exit 0
+fi
+
+for app in "${FOUND[@]}"; do
+  open -a "$app"
+  read -rp "$app: grant permissions and set it to open at login, then press Enter "
+done
