@@ -1,67 +1,94 @@
 # dotfiles
 
-Personal dotfiles, managed with stow.
+Personal dotfiles, managed with stow, and setup scripts for a fully configured machine.
 
-## Install
+## Setup
 
-Get git:
+### Prerequisite: git
 
-| System          | Command                             |
-| --------------- | ----------------------------------- |
-| Mac             | `xcode-select --install`            |
-| Ubuntu / Debian | `sudo apt install -y git curl`      |
-| Fedora          | `sudo dnf install -y git`           |
+| System          | Command                        |
+| --------------- | ------------------------------ |
+| Mac             | `xcode-select --install`       |
+| Omarchy         | already installed              |
+| Ubuntu / Debian | `sudo apt install -y git curl` |
+| Fedora          | `sudo dnf install -y git`      |
 
-Then clone the repo:
+### 1. Clone the repo
 
 ```sh
 git clone https://github.com/nunoh/dotfiles ~/.dotfiles
 cd ~/.dotfiles
 ```
 
-Then run the setup for the machine:
+### 2. Run the setup for the machine
 
-| Machine                 | Command                      |
-| ----------------------- | ---------------------------- |
-| Mac (work)              | `scripts/mac/setup work`     |
-| Mac (personal)*         | `scripts/mac/setup personal` |
-| Mac (server)*           | `scripts/mac/setup server`   |
-| Ubuntu / Fedora desktop | `scripts/linux/setup`        |
-| Ubuntu / Fedora VM      | `scripts/linux/setup --vm`   |
-| Debian / Ubuntu server  | `scripts/linux/server`       |
-| Symlinks only           | `scripts/bootstrap`          |
+#### Mac
+
+| Machine         | Command                      |
+| --------------- | ---------------------------- |
+| Mac (work)      | `scripts/mac/setup work`     |
+| Mac (personal)* | `scripts/mac/setup personal` |
+| Mac (server)*   | `scripts/mac/setup server`   |
 
 \* Sign into the App Store first. Setup installs Xcode from it.
 
-Git and GitHub (optional):
+#### Omarchy
 
-```sh
-git config --global user.name "Your Name"
-git config --global user.email "you@example.com"
-gh auth login
-```
+| Machine                | Command                       |
+| ---------------------- | ----------------------------- |
+| Omarchy (terra)        | `scripts/omarchy/setup terra` |
+| Omarchy (mac)          | `scripts/omarchy/setup mac`   |
 
-## Guides
+#### Ubuntu / Fedora / Debian
 
-- [Setup New Mac](docs/Setup-New-Mac.md) — steps before and after setup
-- [Setup New Linux](docs/Setup-New-Linux.md) — steps before and after setup
+| Machine                 | Command                    |
+| ----------------------- | -------------------------- |
+| Ubuntu / Fedora desktop | `scripts/linux/setup`      |
+| Ubuntu / Fedora VM      | `scripts/linux/setup --vm` |
+| Debian / Ubuntu server  | `scripts/linux/server`     |
+
+#### Symlinks only
+
+| Machine       | Command             |
+| ------------- | ------------------- |
+| Symlinks only | `scripts/bootstrap` |
+
+Links the dotfiles and sets up zsh. Installs no packages or apps.
+
+### 3. Do the after-setup steps
+
+Setup prints them at the end. The guides have them too:
+
+#### Guides
+
+- [Mac](docs/Setup-New-Mac.md)
+- [Omarchy](docs/Setup-New-Omarchy.md)
+- [Linux](docs/Setup-New-Linux.md)
 - [Time Machine](docs/Time-Machine.md) — Mac backups
 - [GNOME](gnome/README.md) — settings sync and extensions
 
 ## Stowed packages
 
-- `zsh` — shell startup, plugins
-- `shell` — aliases, exports, functions
-- `git` — config, ignore rules
-- `vim`
-- `tmux`
-- `ghostty`
-- `zed`
-- `mise` — Node version
-- `cmux` — macOS only
-- `hammerspoon` — macOS only
-- `mackup` — app settings through Dropbox, macOS only
-- `linux` — Linux desktop extras
+Folders that `scripts/bootstrap` links into your home folder.
+
+| Package          | Where           | What                                          |
+| ---------------- | --------------- | --------------------------------------------- |
+| `zsh`            | All             | Shell startup, plugins                        |
+| `shell`          | All             | Aliases, exports, functions                   |
+| `git`            | All             | Config, ignore rules                          |
+| `mise`           | All             | Node version                                  |
+| `zed`            | All             | On Omarchy, a local copy of the settings      |
+| `vim`            | All             | Minimal editing defaults                      |
+| `tmux`           | All             | Mouse, vim-style panes, status bar, plugins   |
+| `ghostty`        | All but Omarchy | Omarchy manages it                            |
+| `hammerspoon`    | macOS           | Browser routing, Spaces, app hotkeys          |
+| `cmux`           | macOS           | Settings, workspace and pane scripts          |
+| `mackup`         | macOS           | App settings through Dropbox                  |
+| `omarchy/shared` | Omarchy         | Hyprland, bar, menu, foot, `netpref`, plugins |
+| `omarchy/terra`  | Omarchy, terra  | Hyprland monitors                             |
+| `linux`          | Linux           | Desktop extras                                |
+
+To link or unlink one package manually, from `~/.dotfiles`:
 
 ```sh
 stow tmux          # install
@@ -70,14 +97,18 @@ stow -R tmux       # restow
 stow -n -v tmux    # dry run
 ```
 
+Omarchy packages live in `omarchy/`:
+
+```sh
+stow -d omarchy -t ~ --no-folding shared   # install
+stow -d omarchy -t ~ -D shared             # uninstall
+```
+
 ## Reference only
 
-Copy by hand when needed.
+Not linked. Copy or consult when needed.
 
-- `iterm`
-- `sublime`
-- `vscode`
-- `keyd`
+- `firefox` — `userChrome.css`
 - `cheatsheets`
 - `img`
 
@@ -87,7 +118,7 @@ macOS system settings live in `scripts/mac/defaults`.
 
 - `~/.zprofile` and `~/.zshrc` are machine-local and source `zsh/*.shared`.
 - Node uses mise (fnm as a fallback). Python uses uv.
-- Run `refresh-completions` after you update Tickoist or litenv.
 - `cmux.json` is git-ignored because it holds a password.
   Update `cmux.json.example` by hand.
 - `scripts/bootstrap` backs up real files over stowed links as `*.pre-stow.bak`.
+- Omarchy: machine-local Hyprland extras go in `~/.config/hypr/local.lua`.
