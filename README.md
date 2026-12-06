@@ -81,12 +81,12 @@ Folders that `scripts/bootstrap` links into your home folder.
 | `vim`            | All             |                                               |
 | `tmux`           | All             |                                               |
 | `ghostty`        | All but Omarchy | Omarchy manages it                            |
-| `linux`          | Linux           | Desktop extras                                |
-| `omarchy/shared` | Omarchy         | Hyprland, bar, menu, foot, `netpref`, plugins |
-| `omarchy/terra`  | Omarchy, terra  | Hyprland monitors                             |
 | `hammerspoon`    | macOS           | Browser routing, Spaces, app hotkeys          |
 | `cmux`           | macOS           | Settings, workspace and pane scripts          |
 | `mackup`         | macOS           | App settings through Dropbox                  |
+| `omarchy/shared` | Omarchy         | Hyprland, bar, menu, foot, `netpref`, plugins |
+| `omarchy/terra`  | Omarchy, terra  | Hyprland monitors                             |
+| `linux`          | Linux           | Desktop extras                                |
 
 ```sh
 stow tmux          # install
