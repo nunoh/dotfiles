@@ -40,11 +40,9 @@ sudo pmset -c ttyskeepawake 1  # an open SSH session keeps the Mac awake
 # --- Remote access ----------------------------------------------------------
 
 # Remote Login (SSH) and Screen Sharing. Without Full Disk Access for the
-# terminal, systemsetup can fail and still exit 0, so check the result.
+# terminal, systemsetup can fail and still exit 0. mac/setup checks port 22
+# and lists a manual step if SSH is off.
 sudo systemsetup -setremotelogin on >/dev/null 2>&1 || true
-if ! sudo systemsetup -getremotelogin 2>/dev/null | grep -q ': On'; then
-  note "Turn on Remote Login: System Settings > General > Sharing"
-fi
 sudo launchctl enable system/com.apple.screensharing
 sudo launchctl bootstrap system /System/Library/LaunchDaemons/com.apple.screensharing.plist 2>/dev/null ||
   true # already running
@@ -65,5 +63,3 @@ sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticallyI
 # System Settings > Battery > Charge Limit > 80%.
 
 pmset -g custom
-
-note "Set the battery charge limit: System Settings > Battery > Charge Limit > 80%"

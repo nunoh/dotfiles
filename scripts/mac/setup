@@ -9,12 +9,17 @@ set -eu
 #   server    base + server   (always-on MacBook: SSH, AI models)
 
 usage() {
-  echo "Usage: mac/setup <work|personal|server>" >&2
+  echo "Usage: mac/setup <work|personal|server> [--steps]" >&2
   exit 2
 }
 
-[ "$#" -eq 1 ] || usage
+[ "$#" -ge 1 ] && [ "$#" -le 2 ] || usage
 PROFILE=$1
+STEPS_ONLY=false
+if [ "$#" -eq 2 ]; then
+  [ "$2" = --steps ] || usage
+  STEPS_ONLY=true
+fi
 
 case "$PROFILE" in
   work) LAYERS="base" ;;
@@ -25,18 +30,72 @@ esac
 
 DOTFILES="$(cd "$(dirname "$0")/../.." && pwd)"
 
-# Layers call `note` to add a manual step to the list printed at the end.
-NOTES=()
-note() { NOTES+=("$1"); }
+if [ "$STEPS_ONLY" = false ]; then
+  for layer in $LAYERS; do
+    echo "==> $layer"
+    # shellcheck source=/dev/null
+    . "$DOTFILES/scripts/mac/$layer"
+  done
+fi
 
-for layer in $LAYERS; do
-  echo "==> $layer"
-  # shellcheck source=/dev/null
-  . "$DOTFILES/scripts/mac/$layer"
-done
+# Manual steps, in order. Keep in sync with docs/Setup-New-Mac.md.
+STEPS=(
+  "Log out and in to apply the macOS settings"
+  "Sign into the browser and Gmail"
+)
+if [ "$PROFILE" = personal ]; then
+  STEPS+=("Sign into Dropbox, wait for the sync and run \`mackup restore\`")
+fi
+STEPS+=(
+  "Set up git and GitHub:"$'\n'"gh auth login"$'\n'"git config --global user.name \"Your Name\""$'\n'"git config --global user.email \"you@example.com\""
+)
+# Xcode needs the App Store sign-in, and LaunchKnife needs the GitHub login.
+# A second run installs whichever is missing.
+missing=()
+if [ "$PROFILE" != work ] && [ ! -d /Applications/Xcode.app ]; then
+  missing+=(Xcode)
+fi
+if [ "$PROFILE" = personal ] && [ ! -d /Applications/LaunchKnife.app ]; then
+  missing+=(LaunchKnife)
+fi
+if [ "${#missing[@]}" -gt 0 ]; then
+  [[ " ${missing[*]} " == *" Xcode "* ]] && prefix="Sign into the App Store, then run" || prefix="Run"
+  apps="${missing[*]}"
+  STEPS+=("$prefix \`scripts/mac/setup $PROFILE\` again to install ${apps// / and }")
+fi
+STEPS+=("Run \`scripts/mac/launch-apps\` to open the apps and set them up")
+case "$PROFILE" in
+  personal)
+    STEPS+=(
+      "Install the SuperN extension in Firefox"
+      "Optional: Time Machine: \`brew services start asimov\`, \`scripts/mac/tm-exclude\`, add the destination"
+    )
+    ;;
+  server)
+    # systemsetup cannot always turn it on (see the server layer).
+    if ! nc -z -G 1 localhost 22 >/dev/null 2>&1; then
+      STEPS+=("Turn on Remote Login: System Settings > General > Sharing")
+    fi
+    STEPS+=("Set System Settings > Battery > Charge Limit to 80%")
+    ;;
+esac
+STEPS+=("Optional: copy \`~/.ssh\` and \`~/.zsh_history\` from the old Mac")
 
 echo ""
-echo "Setup complete ($PROFILE). Manual steps remaining:"
-for line in "${NOTES[@]}"; do
-  echo "  - $line"
+echo "Setup complete ($PROFILE). Do these steps in order:"
+echo "(To show these steps again, run \`scripts/mac/setup $PROFILE --steps\`)"
+i=1
+for step in "${STEPS[@]}"; do
+  # Lines after the first in a step are commands, indented so they are easy to
+  # copy.
+  first=true
+  while IFS= read -r line; do
+    if [ "$first" = true ]; then
+      echo "  $i. $line"
+      first=false
+    else
+      echo "       $line"
+    fi
+  done <<<"$step"
+  i=$((i + 1))
 done

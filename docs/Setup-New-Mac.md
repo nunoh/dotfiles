@@ -23,16 +23,28 @@ On the new Mac (personal and server only):
 
 ## After
 
-Every Mac:
+Setup prints these steps at the end, for the profile. To show them again, run
+`scripts/mac/setup <profile> --steps`. Do them in order:
 
-- Restore `~/.ssh` and `~/.zsh_history`.
+1. Log out and in to apply the macOS settings
+2. Sign into the browser and Gmail
+3. Personal: sign into Dropbox, wait for the sync and run `mackup restore`
+4. Set up git and GitHub:
 
-Personal:
+   ```sh
+   gh auth login
+   git config --global user.name "Your Name"
+   git config --global user.email "you@example.com"
+   ```
 
-- Install [LaunchKnife](https://github.com/nunoh/LaunchKnife).
-- Set up [Time Machine](Time-Machine.md).
-
-Server:
-
-- Set System Settings → Battery → Charge Limit to 80%.
-- Install voxl: `cargo install voxl-server`.
+5. Personal and server: if Xcode or (personal)
+   [LaunchKnife](https://github.com/nunoh/LaunchKnife) is missing, run setup
+   again. Xcode needs the App Store sign-in first.
+6. Run `scripts/mac/launch-apps` to open the apps and set them up
+7. Personal: install the SuperN extension in Firefox
+8. Personal, optional: set up [Time Machine](Time-Machine.md)
+9. Server: if SSH is off, turn on Remote Login in System Settings → General →
+   Sharing
+10. Server: set System Settings → Battery → Charge Limit to 80%
+11. Server: install voxl: `cargo install voxl-server`
+12. Optional: copy `~/.ssh` and `~/.zsh_history` from the old Mac

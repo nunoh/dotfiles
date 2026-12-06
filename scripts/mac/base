@@ -78,7 +78,6 @@ if [ "$PROFILE" != work ]; then
     xcodebuild -runFirstLaunch
   else
     echo "mas install failed — sign into the App Store, then run: mas install 497799835" >&2
-    note "Install Xcode: mas install 497799835"
   fi
 fi
 
@@ -91,9 +90,3 @@ uv python install --default
 mise install
 
 "$DOTFILES/scripts/mac/defaults"
-
-note "Authenticate GitHub CLI: gh auth login"
-note "Set git identity: git config -f ~/.gitconfig.local user.name/user.email"
-note "Copy ~/.ssh and .zsh_history from the old machine"
-note "Sign into installed apps"
-note "Open Hammerspoon and grant Accessibility permission"

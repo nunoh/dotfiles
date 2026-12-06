@@ -29,9 +29,6 @@ brew install --no-ask --cask --adopt \
 mas install 363738376 409035833 ||
   echo "mas install failed — sign into the App Store, then retry: mas install 363738376 409035833" >&2
 
-note "Install own builds not on brew: LaunchKnife"
-note "Time Machine: brew services start asimov, scripts/mac/tm-exclude, add the destination"
-
 # LaunchKnife, from the latest release of a private repo: needs `gh auth login`.
 # Skipped once installed, because the app updates itself.
 if [ ! -d /Applications/LaunchKnife.app ] && gh auth status >/dev/null 2>&1; then
