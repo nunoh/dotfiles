@@ -1,6 +1,3 @@
-[include]
-	path = .gitconfig.local
-
 [alias]
 	s = status -s
 	co = checkout

@@ -249,7 +249,7 @@ sudo usermod "$USER" -aG i2c
 echo ""
 echo "Setup complete. Manual steps remaining:"
 echo "  - Authenticate GitHub CLI: gh auth login"
-echo "  - Set git identity: git config -f ~/.gitconfig.local user.name/user.email"
+echo "  - Set git identity: git config --global user.name/user.email"
 echo "  - Copy ~/.ssh, .zsh_history from old machine"
 echo "  - Install GNOME extensions (browser-based)"
 echo "  - Log out and back in to pick up i2c group membership for monitor controls"

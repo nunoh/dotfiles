@@ -107,6 +107,21 @@ stow_packages() {
   stow --target="$HOME" --restow "$@"
 }
 
+# ~/.gitconfig is a real, machine-local file: identity and settings that tools
+# write with `git config --global`. The shared config is ~/.config/git/config.
+# Migrate the old model where ~/.gitconfig symlinked into the repo and
+# included ~/.gitconfig.local.
+if [ -L "$HOME/.gitconfig" ]; then
+  rm -f "$HOME/.gitconfig"
+fi
+if [ ! -f "$HOME/.gitconfig" ] && [ -f "$HOME/.gitconfig.local" ]; then
+  mv "$HOME/.gitconfig.local" "$HOME/.gitconfig"
+  echo "Moved ~/.gitconfig.local to ~/.gitconfig."
+fi
+# Without ~/.gitconfig, `git config --global` writes to the tracked
+# ~/.config/git/config instead.
+touch "$HOME/.gitconfig"
+
 cd "$DOTFILES"
 # shellcheck disable=SC2086
 stow_packages $COMMON

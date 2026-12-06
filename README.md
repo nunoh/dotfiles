@@ -26,8 +26,8 @@ Then run the setup for the machine:
 Git and GitHub (optional):
 
 ```sh
-git config -f ~/.gitconfig.local user.name "Your Name"
-git config -f ~/.gitconfig.local user.email "you@example.com"
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
 gh auth login
 ```
 
