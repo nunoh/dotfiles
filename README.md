@@ -71,20 +71,22 @@ Setup prints them at the end. The guides have them too:
 
 Folders that `scripts/bootstrap` links into your home folder.
 
-- `zsh` — shell startup, plugins
-- `shell` — aliases, exports, functions
-- `git` — config, ignore rules
-- `vim`
-- `tmux`
-- `ghostty` — not on Omarchy, which manages it
-- `zed`
-- `mise` — Node version
-- `omarchy/shared` — Omarchy, both machines
-- `omarchy/terra` — Omarchy, terra only
-- `linux` — Linux desktop extras
-- `hammerspoon` — macOS only
-- `cmux` — macOS only
-- `mackup` — app settings through Dropbox, macOS only
+| Package          | Where           | What                                     |
+| ---------------- | --------------- | ---------------------------------------- |
+| `zsh`            | All             | Shell startup, plugins                   |
+| `shell`          | All             | Aliases, exports, functions              |
+| `git`            | All             | Config, ignore rules                     |
+| `mise`           | All             | Node version                             |
+| `zed`            | All             | On Omarchy, a local copy of the settings |
+| `vim`            | All             |                                          |
+| `tmux`           | All             |                                          |
+| `ghostty`        | All but Omarchy | Omarchy manages it                       |
+| `linux`          | Linux           | Desktop extras                           |
+| `omarchy/shared` | Omarchy         | Hyprland, bar, plugins                   |
+| `omarchy/terra`  | Omarchy, terra  | Monitors                                 |
+| `hammerspoon`    | macOS           |                                          |
+| `cmux`           | macOS           |                                          |
+| `mackup`         | macOS           | App settings through Dropbox             |
 
 ```sh
 stow tmux          # install

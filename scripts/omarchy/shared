@@ -42,8 +42,9 @@ if [ ! -e "$HOME/.config/omarchy/hooks/theme-set.d/10-owe-sync" ]; then
     echo "Could not install the OWE theme hook; continuing." >&2
 fi
 
-# Zed theme sync (`omazed setup`) is left out for now: omazed rewrites
-# ~/.config/zed/settings.json, which replaces the stowed link.
+# Zed follows the Omarchy theme. bootstrap left Zed's settings as a local
+# copy with the Omazed theme, so omazed can manage it.
+omazed setup || echo "Could not set up omazed; continuing." >&2
 
 # Third-party shell plugins. shell.json already places them on the bar.
 if [ ! -e "$HOME/.config/omarchy/plugins/akshar.radio-atlas" ]; then

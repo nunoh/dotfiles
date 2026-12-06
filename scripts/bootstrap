@@ -15,10 +15,11 @@ if ! command -v stow >/dev/null 2>&1; then
   exit 1
 fi
 
-COMMON="zsh git vim shell tmux zed mise"
-# Omarchy manages Ghostty's config itself (theme colors, font).
+COMMON="zsh git vim shell tmux mise"
+# On Omarchy, Omarchy manages Ghostty's config (theme colors, font), and Zed
+# is set up below so it can follow the Omarchy theme.
 if ! command -v omarchy >/dev/null 2>&1; then
-  COMMON="$COMMON ghostty"
+  COMMON="$COMMON ghostty zed"
 fi
 MAC="hammerspoon cmux mackup"
 LINUX="linux"
@@ -96,6 +97,7 @@ remove_package_targets() {
 
   find "$package" \( -type f -o -type l \) -print | while IFS= read -r file; do
     case "$file" in
+      ${STOW_SKIP:-}) continue ;;
       */.stow-local-ignore|zsh/.zshrc|zsh/zshrc.shared|zsh/zshrc.template|zsh/zshrc.server|zsh/zsh_plugins.server.txt|zsh/zprofile.shared|zsh/zprofile.template) continue ;;
     esac
 
@@ -153,6 +155,18 @@ case "$(uname -s)" in
       fi
       # shellcheck disable=SC2086
       (cd "$DOTFILES/omarchy" && STOW_FLAGS=--no-folding stow_packages $omarchy_packages)
+
+      # Zed: link the keymap, but keep a local copy of the settings with the
+      # Omazed theme, which omazed keeps in step with the Omarchy theme.
+      # Edits to that copy stay on this machine.
+      (STOW_SKIP=zed/.config/zed/settings.json STOW_FLAGS='--ignore=settings\.json' stow_packages zed)
+      zed_settings="$HOME/.config/zed/settings.json"
+      if [ -L "$zed_settings" ] || [ ! -e "$zed_settings" ]; then
+        rm -f "$zed_settings"
+        sed '/^  "theme": {/,/^  },/c\  "theme": "Omazed",' \
+          "$DOTFILES/zed/.config/zed/settings.json" >"$zed_settings"
+        echo "Created ~/.config/zed/settings.json with the Omazed theme."
+      fi
     fi
     ;;
 esac
