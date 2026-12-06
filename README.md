@@ -50,6 +50,7 @@ gh auth login
 - `mise` — Node version
 - `cmux` — macOS only
 - `hammerspoon` — macOS only
+- `mackup` — app settings through Dropbox, macOS only
 - `linux` — Linux desktop extras
 
 ```sh

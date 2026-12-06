@@ -16,7 +16,7 @@ if ! command -v stow >/dev/null 2>&1; then
 fi
 
 COMMON="zsh git vim shell ghostty tmux zed mise"
-MAC="hammerspoon cmux"
+MAC="hammerspoon cmux mackup"
 LINUX="linux"
 
 remove_blocking_parents() {

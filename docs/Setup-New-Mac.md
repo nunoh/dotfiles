@@ -7,6 +7,7 @@ On the old Mac:
 - Push dotfile changes.
 - Back up `~/.ssh` and `~/.zsh_history`.
 - Make a Time Machine backup.
+- Personal: run `mackup backup` to copy app settings to Dropbox.
 
 On the new Mac (personal and server only):
 

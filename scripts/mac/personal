@@ -6,6 +6,7 @@ brew install --no-ask \
   ffmpeg \
   htop \
   imagemagick \
+  mackup \
   sqlite \
   terminal-notifier ||
   echo "Some personal formulae could not be installed; continuing." >&2
@@ -13,6 +14,7 @@ brew install --no-ask \
 brew install --no-ask --cask --adopt \
   nunoh/tap/uswitch \
   steipete/tap/codexbar \
+  dropbox \
   firefox \
   flux-app \
   obsidian \
