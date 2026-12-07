@@ -75,6 +75,17 @@ defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadThreeF
 defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadThreeFingerHorizSwipeGesture -int 0
 defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadFourFingerHorizSwipeGesture -int 2
 
+# Zoom with Ctrl + two-finger scroll (Accessibility > Zoom). The universalaccess
+# domain needs Full Disk Access for the terminal, so warn instead of failing.
+if defaults write com.apple.universalaccess closeViewScrollWheelToggle -bool true 2>/dev/null; then
+  defaults write com.apple.universalaccess closeViewScrollWheelModifiersInt -int 262144 # Ctrl
+  defaults write com.apple.AppleMultitouchTrackpad HIDScrollZoomModifierMask -int 262144
+  defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad HIDScrollZoomModifierMask -int 262144
+else
+  echo "Skipped Ctrl-scroll zoom: give the terminal Full Disk Access, or turn on" >&2
+  echo "System Settings > Accessibility > Zoom > Use scroll gesture with modifier keys" >&2
+fi
+
 # --- Appearance and windows -------------------------------------------------
 
 defaults write NSGlobalDomain AppleInterfaceStyle -string Dark
@@ -86,6 +97,8 @@ defaults write com.apple.WindowManager EnableTilingByEdgeDrag -bool false # no t
 defaults write com.apple.WindowManager EnableTopTilingByEdgeDrag -bool false # no fill when dragged to top
 defaults write com.apple.WindowManager EnableTilingOptionAccelerator -bool false # no tiling with Option held
 defaults write com.apple.WindowManager HideDesktop -bool true          # hide desktop items
+defaults write com.apple.WindowManager StandardHideWidgets -bool true  # no widgets on desktop
+defaults write com.apple.WindowManager StageManagerHideWidgets -bool true # nor in Stage Manager
 defaults write NSGlobalDomain AppleMiniaturizeOnDoubleClick -bool false
 
 # --- Menu bar ---------------------------------------------------------------

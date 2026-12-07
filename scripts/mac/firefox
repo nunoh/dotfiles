@@ -1,0 +1,71 @@
+#!/bin/bash
+set -eu
+
+# Links firefox/user.js and firefox/userChrome.css into the default Firefox
+# profile. Open Firefox once first, so the profile exists. Does not replace a
+# file that is already there. Safe to run again.
+
+DOTFILES="$(cd "$(dirname "$0")/../.." && pwd)"
+FIREFOX="$HOME/Library/Application Support/Firefox"
+
+# Use the profile that the [Install...] section names. If there is none, use
+# the [Profile...] section with Default=1, then any *.default-release folder.
+find_profile() {
+  local ini="$FIREFOX/profiles.ini" path
+  if [ -f "$ini" ]; then
+    path=$(awk -F= '
+      /^\[/ { install = /^\[Install/; p = ""; d = 0; next }
+      install && $1 == "Default" { print $2; exit }
+      !install && $1 == "Path" { p = $2 }
+      !install && $1 == "Default" && $2 == "1" { d = 1 }
+      d && p != "" { fallback = p }
+      END { if (fallback != "") print fallback }
+    ' "$ini" | head -1)
+    if [ -n "$path" ]; then
+      case "$path" in
+        /*) echo "$path" ;;
+        *) echo "$FIREFOX/$path" ;;
+      esac
+      return 0
+    fi
+  fi
+  for path in "$FIREFOX"/Profiles/*.default-release; do
+    [ -d "$path" ] && echo "$path" && return 0
+  done
+  return 1
+}
+
+# macOS blocks reading another app's data unless the terminal has Full Disk
+# Access. The folder then exists but cannot be listed.
+if [ -d "$FIREFOX" ] && ! ls "$FIREFOX" >/dev/null 2>&1; then
+  echo "macOS will not let this terminal read $FIREFOX." >&2
+  echo "Give the terminal app Full Disk Access (System Settings > Privacy &" >&2
+  echo "Security > Full Disk Access), reopen it, then run this again." >&2
+  exit 1
+fi
+
+profile=$(find_profile) || true
+if [ -z "$profile" ] || [ ! -d "$profile" ]; then
+  echo "No Firefox profile found in $FIREFOX." >&2
+  echo "Open Firefox once, quit it, then run this again." >&2
+  exit 1
+fi
+echo "Profile: $profile"
+
+link() {
+  local src=$1 dest=$2
+  if [ "$(readlink "$dest" 2>/dev/null)" = "$src" ]; then
+    return 0
+  fi
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    echo "Skipped $dest: a different file is there." >&2
+    return 0
+  fi
+  mkdir -p "$(dirname "$dest")"
+  ln -s "$src" "$dest"
+  echo "Linked $dest"
+}
+
+link "$DOTFILES/firefox/user.js" "$profile/user.js"
+link "$DOTFILES/firefox/userChrome.css" "$profile/chrome/userChrome.css"
+echo "Restart Firefox to apply the changes."

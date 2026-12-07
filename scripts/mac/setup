@@ -63,11 +63,13 @@ if [ "${#missing[@]}" -gt 0 ]; then
   apps="${missing[*]}"
   STEPS+=("$prefix \`scripts/mac/setup $PROFILE\` again to install ${apps// / and }")
 fi
-STEPS+=("Run \`scripts/mac/launch-apps\` to open the apps and set them up")
+STEPS+=("Run \`scripts/mac/launch-apps\` to add the login items, open the apps and set them up")
 case "$PROFILE" in
   personal)
     STEPS+=(
-      "Install the SuperN extension in Firefox"
+      "Run \`scripts/mac/firefox\` to link the Firefox settings, then restart Firefox"
+      "Run \`scripts/trust-bee-ca\` to trust the home server's certificates"
+      "Install SuperN: open this link in Firefox and click Add"$'\n'"https://github.com/nunoh/superN/releases/latest/download/supern.xpi"
       "Optional: Time Machine: \`brew services start asimov\`, \`scripts/mac/tm-exclude\`, add the destination"
     )
     ;;

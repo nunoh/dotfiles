@@ -40,11 +40,22 @@ Setup prints these steps at the end, for the profile. To show them again, run
 5. Personal and server: if Xcode or (personal)
    [LaunchKnife](https://github.com/nunoh/LaunchKnife) is missing, run setup
    again. Xcode needs the App Store sign-in first.
-6. Run `scripts/mac/launch-apps` to open the apps and set them up
-7. Personal: install the SuperN extension in Firefox
-8. Personal, optional: set up [Time Machine](Time-Machine.md)
-9. Server: if SSH is off, turn on Remote Login in System Settings → General →
-   Sharing
-10. Server: set System Settings → Battery → Charge Limit to 80%
-11. Server: install voxl: `cargo install voxl-server`
-12. Optional: copy `~/.ssh` and `~/.zsh_history` from the old Mac
+6. Run `scripts/mac/launch-apps` to add the login items, open the apps and set
+   them up
+7. Personal: run `scripts/mac/firefox` to link the Firefox settings, then
+   restart Firefox
+8. Personal: run `scripts/trust-bee-ca` to trust the home server's
+   certificates (needs `gh auth login`)
+9. Personal: install SuperN. Open this link in Firefox and click Add. It
+   updates itself after that.
+
+   ```text
+   https://github.com/nunoh/superN/releases/latest/download/supern.xpi
+   ```
+
+10. Personal, optional: set up [Time Machine](Time-Machine.md)
+11. Server: if SSH is off, turn on Remote Login in System Settings → General →
+    Sharing
+12. Server: set System Settings → Battery → Charge Limit to 80%
+13. Server: install voxl: `cargo install voxl-server`
+14. Optional: copy `~/.ssh` and `~/.zsh_history` from the old Mac

@@ -1,10 +1,10 @@
 #!/bin/bash
 set -eu
 
-# Opens each app that needs first-launch setup, so it can ask
-# for permissions, sign-in, and start at login. Run it after `mackup restore`,
-# so the apps read the restored settings on their first launch. Skips apps
-# that are not installed, so one list serves every profile. Opens all apps at
+# Adds the login items, then opens each app that needs first-launch setup, so
+# it can ask for permissions and sign-in. Run it after `mackup restore`, so the
+# apps read the restored settings on their first launch. Skips apps that are
+# not installed, so one list serves every profile. Opens all apps at
 # once by default, or one at a time with a pause after each. Thaw (a menu bar
 # manager) is last, so every other menu bar item exists when it arranges them.
 
@@ -40,11 +40,46 @@ APPS=(
   Thaw
 )
 
+# Apps that start at login. Mackup restores an app's "launch at login"
+# setting, but macOS does not register the app from it, so add them here.
+LOGIN_ITEMS=(
+  Hammerspoon
+  Rectangle
+  Itsycal
+  Stats
+  Flux
+  CodexBar
+  uSwitch
+  Dropbox
+  Tinycast
+  OpenMausBot
+  Tickoist
+  Clavis
+  Thaw
+)
+
+app_path() {
+  for dir in /Applications "$HOME/Applications"; do
+    if [ -d "$dir/$1.app" ]; then
+      echo "$dir/$1.app"
+      return 0
+    fi
+  done
+  return 1
+}
+
+# The first run asks to let the terminal control System Events.
+existing=$(osascript -e 'tell application "System Events" to get the name of every login item')
+for app in "${LOGIN_ITEMS[@]}"; do
+  path=$(app_path "$app") || continue
+  [[ ", $existing, " == *", $app, "* ]] && continue
+  osascript -e "tell application \"System Events\" to make login item at end with properties {path:\"$path\", hidden:true}" >/dev/null
+  echo "Added login item: $app"
+done
+
 FOUND=()
 for app in "${APPS[@]}"; do
-  if [ -d "/Applications/$app.app" ] || [ -d "$HOME/Applications/$app.app" ]; then
-    FOUND+=("$app")
-  fi
+  app_path "$app" >/dev/null && FOUND+=("$app")
 done
 
 echo "This opens ${#FOUND[@]} apps:"
@@ -60,11 +95,11 @@ if [[ ! "$answer" =~ ^[nN] ]]; then
     sleep 5
     open -a Thaw
   fi
-  echo "Grant permissions and set each app to open at login."
+  echo "Grant permissions and sign in where each app asks."
   exit 0
 fi
 
 for app in "${FOUND[@]}"; do
   open -a "$app"
-  read -rp "$app: grant permissions and set it to open at login, then press Enter "
+  read -rp "$app: grant permissions and sign in, then press Enter "
 done
