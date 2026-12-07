@@ -43,3 +43,13 @@ if [ ! -d /Applications/LaunchKnife.app ] && gh auth status >/dev/null 2>&1; the
   fi
   rm -rf "$tmp"
 fi
+
+# Home server CA, from a private repo: needs `gh auth login`. Asks first,
+# because macOS asks for the password. Else it is a manual step after setup.
+if [ -t 0 ] && gh auth status >/dev/null 2>&1; then
+  printf "Trust the home server's certificates? [y/N] "
+  read -r answer
+  case "$answer" in
+    y | Y) "$DOTFILES/scripts/trust-bee-ca" || echo "Could not trust the home server CA; continuing." >&2 ;;
+  esac
+fi

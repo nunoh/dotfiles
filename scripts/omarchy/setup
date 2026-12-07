@@ -60,6 +60,7 @@ STEPS=(
   "Set up git and GitHub:"$'\n'"gh auth login"$'\n'"git config --global user.name \"Your Name\""$'\n'"git config --global user.email \"you@example.com\""
   "Sign into Tailscale: sudo tailscale up"
   "Sign into the browser"
+  "Run \`scripts/trust-bee-ca\` to trust the home server's certificates"
 )
 STEPS+=("Optional: copy \`~/.ssh\` and \`~/.zsh_history\` from the old machine")
 if [ "$MACHINE" = pc ]; then

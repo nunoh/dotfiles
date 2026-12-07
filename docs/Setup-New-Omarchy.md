@@ -36,8 +36,9 @@ Setup prints these (`--steps` shows them again):
 
 2. `sudo tailscale up`
 3. Sign into the browser
-4. Optional: copy `~/.ssh` and `~/.zsh_history`
-5. PC, optional: `omarchy setup security secure boot`
+4. Run `scripts/trust-bee-ca` to trust the home server's certificates
+5. Optional: copy `~/.ssh` and `~/.zsh_history`
+6. PC, optional: `omarchy setup security secure boot`
 
 By hand:
 

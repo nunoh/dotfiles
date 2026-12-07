@@ -21,6 +21,7 @@ omarchy pkg add \
   voxtype-bin \
   clang \
   llvm \
+  shellcheck \
   firefox \
   mpv \
   tailscale \
@@ -50,4 +51,14 @@ omazed setup || echo "Could not set up omazed; continuing." >&2
 if [ ! -e "$HOME/.config/omarchy/plugins/akshar.radio-atlas" ]; then
   omarchy plugin add https://github.com/AksharP5/omarchy-radio-atlas.git --yes ||
     echo "Could not add the radio-atlas plugin; continuing." >&2
+fi
+
+# Home server CA, from a private repo: needs `gh auth login`. Asks first,
+# because it needs sudo. Else it is a manual step after setup.
+if [ -t 0 ] && gh auth status >/dev/null 2>&1; then
+  printf "Trust the home server's certificates? [y/N] "
+  read -r answer
+  case "$answer" in
+    y | Y) "$DOTFILES/scripts/trust-bee-ca" || echo "Could not trust the home server CA; continuing." >&2 ;;
+  esac
 fi

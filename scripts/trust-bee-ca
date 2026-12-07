@@ -1,0 +1,52 @@
+#!/bin/bash
+set -eu
+
+# Trusts the home server's root CA, so its sites open without a certificate
+# warning. Gets the CA from a private repo, so run `gh auth login`
+# first. Safe to run again.
+#   macOS   login keychain; macOS asks for your password
+#   Linux   system trust store (Arch and Omarchy: p11-kit, which Firefox and
+#           Chromium read too; else update-ca-trust or update-ca-certificates)
+
+REPO=nunoh/bee
+CERT=guests/caddy/bee-root-ca-2026.crt
+NAME=bee-root-ca
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cert="$tmp/$NAME.crt"
+gh api "repos/$REPO/contents/$CERT" -H "Accept: application/vnd.github.raw" >"$cert"
+
+case "$(uname -s)" in
+  Darwin)
+    if security verify-cert -c "$cert" >/dev/null 2>&1; then
+      echo "The bee CA is already trusted."
+      exit 0
+    fi
+    security add-trusted-cert -r trustRoot \
+      -k "$HOME/Library/Keychains/login.keychain-db" "$cert"
+    ;;
+  Linux)
+    if openssl verify "$cert" >/dev/null 2>&1; then
+      echo "The bee CA is already trusted."
+      exit 0
+    fi
+    if command -v trust >/dev/null; then
+      sudo trust anchor --store "$cert"
+    elif command -v update-ca-trust >/dev/null; then
+      sudo cp "$cert" "/etc/pki/ca-trust/source/anchors/$NAME.crt"
+      sudo update-ca-trust
+    elif command -v update-ca-certificates >/dev/null; then
+      sudo cp "$cert" "/usr/local/share/ca-certificates/$NAME.crt"
+      sudo update-ca-certificates
+    else
+      echo "No known trust store tool (trust, update-ca-trust, update-ca-certificates)." >&2
+      exit 1
+    fi
+    ;;
+  *)
+    echo "Unsupported system: $(uname -s)" >&2
+    exit 1
+    ;;
+esac
+echo "Trusted the bee CA. Restart the browser to apply it."
