@@ -38,6 +38,14 @@
   },
   "auto_update": false,
   "icon_theme": "Material Icon Theme",
+  "auto_install_extensions": {
+    "emmet": true,
+    "git-firefly": true,
+    "make": true,
+    "material-icon-theme": true,
+    "sql": true,
+    "toml": true
+  },
   "use_system_window_tabs": false,
   "tab_bar": {
     "show_pinned_tabs_in_separate_row": false

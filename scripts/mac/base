@@ -32,6 +32,7 @@ brew install --no-ask \
   mise \
   neovim \
   pre-commit \
+  shellcheck \
   stow \
   tealdeer \
   tree \

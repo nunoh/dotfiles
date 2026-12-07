@@ -15,11 +15,13 @@
           "shift": false
         }
       },
+      "moveWorkspaceDown": "cmd+shift+down",
+      "moveWorkspaceUp": "cmd+shift+up",
       "nextSidebarTab": {
         "first": {
           "command": true,
           "control": false,
-          "key": "\uf703",
+          "key": "",
           "keyCode": 124,
           "option": false,
           "shift": false
@@ -38,7 +40,7 @@
         "first": {
           "command": true,
           "control": false,
-          "key": "\uf702",
+          "key": "",
           "keyCode": 123,
           "option": false,
           "shift": false
@@ -70,24 +72,36 @@
           "option": false,
           "shift": false
         }
-      },
-      "moveWorkspaceUp": "cmd+shift+up",
-      "moveWorkspaceDown": "cmd+shift+down"
+      }
     }
   },
   "sidebar": {
     "branchLayout": "inline",
+    "hideAllDetails": false,
+    "showAgentActivity": true,
     "showBranchDirectory": true,
-    "showWorkspaceDescription": false,
-    "showNotificationMessage": false,
-    "showPullRequests": false,
-    "showSSH": false,
-    "showPorts": false,
+    "showCustomMetadata": true,
     "showLog": false,
-    "showProgress": false,
-    "showCustomMetadata": false
+    "showNotificationMessage": true,
+    "showPorts": true,
+    "showProgress": true,
+    "showPullRequests": true,
+    "showSSH": false,
+    "showWorkspaceDescription": true
   },
   "sidebarAppearance": {
     "matchTerminalBackground": true
+  },
+  "workspaceGroups": {
+    "byCwd": {
+      "~/Code/nh/stronger": {
+        "color": "#E67E22",
+        "icon": "figure.strengthtraining.traditional"
+      },
+      "~/Code/nh/tickoist": {
+        "color": "#27AE60",
+        "icon": "checkmark.circle.fill"
+      }
+    }
   }
 }
