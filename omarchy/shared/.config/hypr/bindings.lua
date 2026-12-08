@@ -172,10 +172,18 @@ for _, item in ipairs({
   end)
 end
 
--- Corners, on Rectangle's U I / J K layout (Super+Alt+K is taken by tmux help).
-for key, action in pairs({ U = "top-left", I = "top-right", J = "bottom-left", K = "bottom-right" }) do
-  o.bind("SUPER + CTRL + ALT + " .. key, "Snap floating window " .. action, function()
-    floating_snap.apply(action)
+-- Spectacle corners: Ctrl+Cmd+Left/Right for the top, add Shift for the bottom.
+-- Tiled windows retain group focus and move-to-monitor.
+for _, item in ipairs({
+  { "LEFT", "left", "l", hl.dsp.group.prev() }, { "RIGHT", "right", "r", hl.dsp.group.next() },
+}) do
+  local key, side, direction, group_focus = item[1], item[2], item[3], item[4]
+  o.rebind("SUPER + CTRL + " .. key, "Snap floating window top-" .. side .. " / group focus " .. side, function()
+    if not floating_snap.apply("top-" .. side) then hl.dispatch(group_focus) end
+  end)
+  local to_monitor = o.workspaces.move_window_to_monitor(direction)
+  o.rebind("SUPER + SHIFT + CTRL + " .. key, "Snap floating window bottom-" .. side .. " / move window to " .. side .. " monitor", function()
+    if not floating_snap.apply("bottom-" .. side) then to_monitor() end
   end)
 end
 
