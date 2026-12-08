@@ -172,6 +172,13 @@ for _, item in ipairs({
   end)
 end
 
+-- Corners, on Rectangle's U I / J K layout (Super+Alt+K is taken by tmux help).
+for key, action in pairs({ U = "top-left", I = "top-right", J = "bottom-left", K = "bottom-right" }) do
+  o.bind("SUPER + CTRL + ALT + " .. key, "Snap floating window " .. action, function()
+    floating_snap.apply(action)
+  end)
+end
+
 -- Swap workspace and window Tab navigation.
 -- Replaces Super+Tab workspace cycling and Alt+Tab window cycling.
 o.rebind("ALT + TAB", "Next workspace", hl.dsp.focus({ workspace = "m+1" }))

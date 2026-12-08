@@ -39,6 +39,10 @@ function M.target(area, action, fraction, current)
   elseif action == "top" or action == "bottom" then
     box.height = round(area.height / 2)
     if action == "bottom" then box.y = area.y + area.height - box.height end
+  elseif action:match("^top%-") or action:match("^bottom%-") then
+    box.width, box.height = round(area.width / 2), round(area.height / 2)
+    if action:match("right$") then box.x = area.x + area.width - box.width end
+    if action:match("^bottom") then box.y = area.y + area.height - box.height end
   end
   return box
 end
