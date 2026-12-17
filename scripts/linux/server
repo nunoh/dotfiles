@@ -29,6 +29,7 @@ if [ ! -f "$HOME/.zshrc" ]; then
   echo "Created ~/.zshrc (server)."
 fi
 
-chsh -s "$(command -v zsh)"
+# Through sudo: plain chsh asks for a password, and cloud users have none.
+$SUDO chsh -s "$(command -v zsh)" "$(id -un)"
 
 echo "Done. Log out and back in to start using zsh."
