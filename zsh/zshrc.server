@@ -31,9 +31,10 @@ alias reload='source ~/.zshrc'
 alias zshrc='vim ~/.zshrc'
 alias vimrc='vim ~/.vimrc'
 
-# Show user@host in prompt when over SSH. The theme redraws PROMPT during
-# precmd, so keep this hook persistent.
-if [[ -n "$SSH_CONNECTION" ]]; then
+# Show user@host in prompt over SSH, and after `sudo -i[u user]`, which drops
+# SSH_CONNECTION but sets SUDO_USER. The theme redraws PROMPT during precmd,
+# so keep this hook persistent.
+if [[ -n "$SSH_CONNECTION" || -n "$SUDO_USER" ]]; then
   autoload -U add-zsh-hook
   _ssh_prompt_prefix() {
     PROMPT="%(?:%{$fg_bold[green]%}%1{➜%} :%{$fg_bold[red]%}%1{➜%} ) %{$fg_bold[yellow]%}%n@%m%{$reset_color%} %{$fg[cyan]%}%c%{$reset_color%} \$(git_prompt_info)"
