@@ -29,3 +29,12 @@ for _, direction in ipairs({ "left", "right" }) do
 end
 hl.gesture({ fingers = 4, direction = "left", action = function() hl.dispatch(hl.dsp.focus({ workspace = "r-1" })) end })
 hl.gesture({ fingers = 4, direction = "right", action = function() hl.dispatch(hl.dsp.focus({ workspace = "r+1" })) end })
+
+-- Number keys as on macOS: Ctrl for workspaces, Cmd for Firefox tabs. The
+-- shared Alt + number is for gaming on the PC.
+for number = 1, 9 do
+  local key = "code:" .. tostring(number + 9)
+  hl.unbind("ALT + " .. key)
+  o.rebind("CTRL + " .. key, "Switch to workspace " .. number, o.workspaces.focus(number))
+  o.rebind("SUPER + " .. key, "Firefox tab " .. (number == 9 and "last" or tostring(number)), firefox_numbered_tab(number))
+end
