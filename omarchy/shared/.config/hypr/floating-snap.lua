@@ -6,6 +6,7 @@ local function round(n) return math.floor(n + 0.5) end
 
 local function title_height(window)
   if not (hl.plugin and hl.plugin.hyprbars) then return 0 end
+  if not hl.get_config("plugin.hyprbars.enabled") then return 0 end
   for _, tag in ipairs(window.tags or {}) do
     if tag:gsub("%*$", "") == "omarchy-floating-workspace" then
       return tonumber(hl.get_config("plugin.hyprbars.bar_height")) or 30

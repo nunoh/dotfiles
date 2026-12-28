@@ -25,6 +25,15 @@ require("hypr.autostart")
 -- Toggle config flags dynamically.
 require("default.hypr.toggles")
 
+-- No titlebars on floating windows: Omarchy turns hyprbars on in toggles above,
+-- so switch it back off here. Move with Super + drag, close with Super + W.
+if hl.plugin and hl.plugin.hyprbars then
+  hl.config({ plugin = { hyprbars = { enabled = false } } })
+end
+
+-- Floating windows reopen where they were last closed, per app.
+require("hypr.remember-position")
+
 -- Add any other personal Hyprland configuration below.
 -- o.window("qemu", { workspace = "5" })
 
@@ -40,3 +49,7 @@ local function require_if_present(name)
 end
 require_if_present("machine")
 require_if_present("local")
+
+-- herdr-app embeds Ghostty but has its own class, so tag it as a terminal:
+-- Super+C/V then send Ctrl+Shift+C/V instead of Ctrl+C (interrupt) / Ctrl+V.
+o.window("herdr-app", { tag = "+terminal" })

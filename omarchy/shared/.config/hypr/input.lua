@@ -9,6 +9,12 @@ hl.config({
     -- Caps Lock is Escape; both Shifts together toggle real Caps Lock.
     -- A machine can add options in hypr/machine.lua.
     kb_options = "caps:escape,shift:both_capslock_cancel",
+    -- Focus a window by clicking it, not by moving the mouse over it.
+    -- Scrolling still reaches the window under the pointer.
+    follow_mouse = 2,
+    -- And don't hand focus to the window under the pointer when it crosses
+    -- between floating and tiled windows.
+    float_switch_override_focus = 0,
   },
 })
 
