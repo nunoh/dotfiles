@@ -58,7 +58,6 @@ brew install --no-ask --cask --adopt \
   monitorcontrol \
   rectangle \
   secretive \
-  slack \
   spotify \
   stats \
   sublime-text \

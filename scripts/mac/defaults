@@ -51,8 +51,8 @@ hotkey 64 true 49 32 262144   # Ctrl+Space
 hotkey 60 false 49 32 262144
 hotkey 61 false 49 32 786432
 
-# Caps Lock → Escape on the built-in keyboard (Hammerspoon's leader key needs
-# it). macOS keys this per keyboard by vendor and product ID, so look them up.
+# Caps Lock → Escape on the built-in keyboard, as on Omarchy. macOS keys this
+# per keyboard by vendor and product ID, so look them up.
 # Applies after a logout.
 kbd=$(hidutil list | awk '/AppleHIDKeyboardEventDriverV2/ && /Apple Internal Keyboard/ {print $1, $2; exit}')
 if [ -n "$kbd" ]; then
