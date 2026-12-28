@@ -13,10 +13,10 @@
 
 | Machine | Command                                   | Adds to shared                                    |
 | ------- | ----------------------------------------- | ------------------------------------------------- |
-| PC      | `~/.dotfiles/scripts/omarchy/setup`       | Spotify, Steam, Sunshine, LM Studio, Superwhisper |
-| Mac     | `~/.dotfiles/scripts/omarchy/setup --mac` | Spotify web app                                   |
+| PC      | `~/.dotfiles/scripts/omarchy/setup pc`    | Spotify, Steam, Sunshine, LM Studio, Superwhisper |
+| Mac     | `~/.dotfiles/scripts/omarchy/setup mac`   | Spotify web app                                   |
 
-On Arm, plain `setup` picks the Mac on its own.
+Plain `setup` picks the machine from the CPU: Mac on Arm, PC otherwise.
 
 Shared: dev tools, Zed, Ghostty, coding agents, fonts, voxtype, Firefox,
 Tailscale, OWE. Then `bootstrap`, the theme, icons and font, the OWE theme

@@ -4,13 +4,15 @@ set -eu
 # Full setup for a fresh Omarchy machine. Runs the shared layer, then the
 # machine's own layer, sourced in order so they share one shell.
 #
-#   pc   the default (x86, NVIDIA): games, game streaming, local models
-#   mac  the Apple Silicon Mac (Arm); picked on its own on Arm
+#   pc   x86, NVIDIA: games, game streaming, local models
+#   mac  the Apple Silicon Mac (Arm)
 #
-# Usage: omarchy/setup [--mac] [--steps]
+# Without a machine, picks mac on Arm and pc otherwise.
+#
+# Usage: omarchy/setup [pc|mac] [--steps]
 
 usage() {
-  echo "Usage: omarchy/setup [--mac] [--steps]" >&2
+  echo "Usage: omarchy/setup [pc|mac] [--steps]" >&2
   exit 2
 }
 
@@ -21,7 +23,10 @@ STEPS_ONLY=false
 for arg do
   case "$arg" in
     --steps) STEPS_ONLY=true ;;
-    --mac) MACHINE=mac ;;
+    pc | mac)
+      [ -z "$MACHINE" ] || usage
+      MACHINE=$arg
+      ;;
     *) usage ;;
   esac
 done
@@ -70,9 +75,7 @@ fi
 
 echo ""
 echo "Setup complete ($MACHINE). Do these steps in order:"
-flag=""
-[ "$MACHINE" = mac ] && flag=" --mac"
-echo "(To show these steps again, run \`scripts/omarchy/setup$flag --steps\`)"
+echo "(To show these steps again, run \`scripts/omarchy/setup $MACHINE --steps\`)"
 i=1
 for step in "${STEPS[@]}"; do
   first=true

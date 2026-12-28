@@ -36,8 +36,8 @@ cd ~/.dotfiles
 
 | Machine       | Command                       |
 | ------------- | ----------------------------- |
-| Omarchy (PC)  | `scripts/omarchy/setup`       |
-| Omarchy (Mac) | `scripts/omarchy/setup --mac` |
+| Omarchy (PC)  | `scripts/omarchy/setup pc`    |
+| Omarchy (Mac) | `scripts/omarchy/setup mac`   |
 
 On Arm, plain `setup` picks the Mac on its own.
 
