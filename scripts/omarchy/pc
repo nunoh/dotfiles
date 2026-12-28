@@ -8,3 +8,9 @@ omarchy pkg add \
   sunshine \
   lmstudio-bin ||
   echo "Some pc packages could not be installed; continuing." >&2
+
+# Dictation: Omarchy's installer also sets the shortcuts and the bar panel.
+if [ ! -e "$HOME/.config/omarchy/plugins/superwhisper-panel" ]; then
+  omarchy-install-dictation-superwhisper --background ||
+    echo "Could not set up Superwhisper; continuing." >&2
+fi

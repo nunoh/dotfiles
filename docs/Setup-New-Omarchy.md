@@ -11,16 +11,16 @@
 
 ## Setup
 
-| Machine | Command                                   | Adds to shared                      |
-| ------- | ----------------------------------------- | ----------------------------------- |
-| PC      | `~/.dotfiles/scripts/omarchy/setup`       | Spotify, Steam, Sunshine, LM Studio |
-| Mac     | `~/.dotfiles/scripts/omarchy/setup --mac` | Spotify web app                     |
+| Machine | Command                                   | Adds to shared                                    |
+| ------- | ----------------------------------------- | ------------------------------------------------- |
+| PC      | `~/.dotfiles/scripts/omarchy/setup`       | Spotify, Steam, Sunshine, LM Studio, Superwhisper |
+| Mac     | `~/.dotfiles/scripts/omarchy/setup --mac` | Spotify web app                                   |
 
 On Arm, plain `setup` picks the Mac on its own.
 
 Shared: dev tools, Zed, Ghostty, coding agents, fonts, voxtype, Firefox,
 Tailscale, OWE. Then `bootstrap`, the theme, icons and font, the OWE theme
-hook, and the radio-atlas plugin.
+hook, and the radio-atlas and Expose plugins.
 
 ## After
 
@@ -37,14 +37,18 @@ Setup prints these (`--steps` shows them again):
 2. `sudo tailscale up`
 3. Sign into the browser
 4. Run `scripts/trust-bee-ca` to trust the home server's certificates
-5. Optional: copy `~/.ssh` and `~/.zsh_history`
-6. PC, optional: `omarchy setup security secure boot`
+5. Install the [SuperN](https://github.com/nunoh/superN/releases/latest/download/supern.xpi) extension in Firefox
+6. Optional: copy `~/.ssh` and `~/.zsh_history`
+7. PC, optional: `omarchy setup security secure boot`
 
 By hand:
 
-- [LaunchKnife](https://github.com/nunoh/LaunchKnife) (`ALT+SPACE`)
+- [LaunchKnife](https://github.com/nunoh/LaunchKnife) (`SUPER+SPACE`; until then, the Omarchy menu)
+- [uSwitch](https://github.com/nunoh/uSwitch) (`SUPER+TAB`): `make install-omarchy` in its repo
 - Machine-local Hyprland extras: `~/.config/hypr/local.lua`
 
 ## Notes
 
-- `omarchy/shared`: both machines. `omarchy/pc`: the PC's monitors and keyboard.
+- `omarchy/shared`: both machines. `omarchy/pc` and `omarchy/mac`: each
+  machine's keyboard, bar (`shell.json`) and dictation, plus the PC's monitors and
+  `netpref`, and the Mac's trackpad.

@@ -61,6 +61,7 @@ STEPS=(
   "Sign into Tailscale: sudo tailscale up"
   "Sign into the browser"
   "Run \`scripts/trust-bee-ca\` to trust the home server's certificates"
+  "Install the SuperN extension in Firefox:"$'\n'"firefox https://github.com/nunoh/superN/releases/latest/download/supern.xpi"
 )
 STEPS+=("Optional: copy \`~/.ssh\` and \`~/.zsh_history\` from the old machine")
 if [ "$MACHINE" = pc ]; then

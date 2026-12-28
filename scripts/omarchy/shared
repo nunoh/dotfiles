@@ -6,6 +6,10 @@ omarchy pkg add \
   stow \
   github-cli \
   htop \
+  cloc \
+  tree \
+  wget \
+  pre-commit \
   ghostty \
   zed \
   omazed \
@@ -24,12 +28,16 @@ omarchy pkg add \
   shellcheck \
   firefox \
   mpv \
+  obsidian \
   tailscale \
   owe \
   owe-lockfeed ||
   echo "Some shared packages could not be installed; continuing." >&2
 
 "$DOTFILES/scripts/bootstrap"
+
+uv python install --default || echo "Could not install Python; continuing." >&2
+mise install || echo "Could not install the mise tools; continuing." >&2
 
 # Look: theme, icons and font. Omarchy keeps these as machine state, not
 # config, so set them here.
@@ -51,6 +59,10 @@ omazed setup || echo "Could not set up omazed; continuing." >&2
 if [ ! -e "$HOME/.config/omarchy/plugins/akshar.radio-atlas" ]; then
   omarchy plugin add https://github.com/AksharP5/omarchy-radio-atlas.git --yes ||
     echo "Could not add the radio-atlas plugin; continuing." >&2
+fi
+if [ ! -e "$HOME/.config/omarchy/plugins/expose.window-overview" ]; then
+  omarchy plugin add https://github.com/kristofferR/omarchy-expose.git --yes ||
+    echo "Could not add the Expose plugin; continuing." >&2
 fi
 
 # Home server CA, from a private repo: needs `gh auth login`. Asks first,
