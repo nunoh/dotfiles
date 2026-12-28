@@ -15,91 +15,6 @@
 -- Add a new binding.
 -- o.bind("SUPER + SHIFT + R", "SSH", "alacritty -e ssh your-server")
 
--- Show desktop: parks every window on the active workspace in a special
--- workspace that's never shown, so you see a clean desktop instead of a
--- dimmed overlay (togglespecialworkspace on an empty workspace just dims
--- what's behind it rather than hiding it). Press again to bring everything
--- back and restore focus.
---
--- State is persisted to a file rather than a Lua variable: Hyprland reloads
--- this config on every save under ~/.config/hypr/, which would otherwise wipe
--- an in-memory table and orphan any windows already parked in special:hidden.
-local desktop_hidden_state_file = os.getenv("HOME") .. "/.local/state/omarchy/desktop-hidden.lua"
-
-local function read_desktop_hidden_state()
-  local chunk = loadfile(desktop_hidden_state_file)
-  if not chunk then
-    return nil
-  end
-  local ok, data = pcall(chunk)
-  if not ok then
-    return nil
-  end
-  return data
-end
-
-local function write_desktop_hidden_state(data)
-  os.execute("mkdir -p " .. os.getenv("HOME") .. "/.local/state/omarchy")
-  local f = io.open(desktop_hidden_state_file, "w")
-  if not f then
-    return
-  end
-  if not data then
-    f:write("return nil\n")
-  else
-    f:write("return {\n")
-    f:write(string.format("  origin = %q,\n", data.origin))
-    f:write(string.format("  focused = %s,\n", data.focused and string.format("%q", data.focused) or "nil"))
-    f:write("  addresses = {\n")
-    for _, addr in ipairs(data.addresses) do
-      f:write(string.format("    %q,\n", addr))
-    end
-    f:write("  },\n")
-    f:write("}\n")
-  end
-  f:close()
-end
-
-local function toggle_show_desktop()
-  local hidden = read_desktop_hidden_state()
-
-  if hidden and #hidden.addresses > 0 then
-    for _, addr in ipairs(hidden.addresses) do
-      hl.dispatch(hl.dsp.focus({ window = "address:" .. addr }))
-      hl.dispatch(hl.dsp.window.move({ workspace = hidden.origin, follow = false }))
-    end
-    if hidden.focused then
-      hl.dispatch(hl.dsp.focus({ window = "address:" .. hidden.focused }))
-    end
-    write_desktop_hidden_state(nil)
-    return
-  end
-
-  local ws = hl.get_active_workspace()
-  if not ws then
-    return
-  end
-
-  local active = hl.get_active_window()
-  local addresses = {}
-  for _, w in ipairs(hl.get_workspace_windows(ws.name)) do
-    table.insert(addresses, w.address)
-  end
-
-  for _, addr in ipairs(addresses) do
-    hl.dispatch(hl.dsp.focus({ window = "address:" .. addr }))
-    hl.dispatch(hl.dsp.window.move({ workspace = "special:hidden", follow = false }))
-  end
-
-  write_desktop_hidden_state({
-    origin = ws.name,
-    focused = active and active.address or nil,
-    addresses = addresses,
-  })
-end
-
-o.bind("SUPER + D", "Show desktop", toggle_show_desktop)
-
 -- Vim-style global window focus that preserves application Ctrl shortcuts.
 o.bind("ALT + H", "Focus on left window", hl.dsp.focus({ direction = "l" }))
 o.bind("ALT + J", "Focus on below window", hl.dsp.focus({ direction = "d" }))
@@ -119,8 +34,8 @@ o.bind("ALT + L", "Focus on right window", hl.dsp.focus({ direction = "r" }))
 -- o.bind("SUPER + H", nil, "voxtype record toggle")
 -- o.bind("SUPER + PERIOD", nil, "omarchy-shell shell toggle omarchy.emojis")
 
--- Firefox tabs on Super+number; workspaces on Ctrl+number.
--- Replaces Omarchy's Super+1..9 workspace shortcuts.
+-- Firefox tabs on Ctrl+number; workspaces on Alt+number, so Ctrl (crouch)
+-- plus a number in games like CS2 never switches workspace.
 local function firefox_numbered_tab(number)
   return function()
     local window = hl.get_active_window()
@@ -130,7 +45,7 @@ local function firefox_numbered_tab(number)
 
     -- Firefox on Linux uses Alt+1..8, and Alt+9 for the last tab.
     -- Match Omarchy's clipboard forwarding: explicit key down/up avoids
-    -- stuck synthetic keys and excludes the physically held Super modifier.
+    -- stuck synthetic keys and excludes the physically held Ctrl modifier.
     -- Physical number-row codes avoid layout-dependent keysym resolution.
     local key = "code:" .. tostring(number + 9)
     hl.dispatch(hl.dsp.send_key_state({ mods = "ALT", key = key, state = "down" }))
@@ -142,12 +57,62 @@ end
 
 for number = 1, 9 do
   local key = "code:" .. tostring(number + 9)
-  o.rebind("SUPER + " .. key, "Firefox tab " .. (number == 9 and "last" or tostring(number)), firefox_numbered_tab(number))
-  o.bind("CTRL + " .. key, "Switch to workspace " .. number, o.workspaces.focus(number))
+  o.bind("CTRL + " .. key, "Firefox tab " .. (number == 9 and "last" or tostring(number)), firefox_numbered_tab(number), { non_consuming = true })
+  o.bind("ALT + " .. key, "Switch to workspace " .. number, o.workspaces.focus(number))
 end
 
--- LaunchKnife launcher (replaced oma-cast on ALT+SPACE).
-o.bind("ALT + SPACE", "LaunchKnife", "sh -c 'date +%T.%3N >> $HOME/.cache/launchknife-diag/binds.log; exec $HOME/.local/bin/launchknife toggle'")
+-- Omarchy's Quake console (Super + the key left of 1, § on the MacBook), but
+-- an empty console starts its agent in ~/Code instead of ~/Work or $HOME.
+-- A console that already has a window just shows or hides, as Omarchy's does.
+local QCONSOLE = "special:qconsole"
+local function toggle_qconsole()
+  if #hl.get_workspace_windows(QCONSOLE) > 0 then
+    hl.dispatch(hl.dsp.workspace.toggle_special("qconsole"))
+  else
+    -- Toggling first would create the console empty, and Omarchy would then
+    -- start a second agent in $HOME. So start ours there unseen, and open the
+    -- console once its window has arrived (giving up after 10 seconds).
+    hl.exec_cmd("cd ~/Code && exec omarchy-agent --pick", { workspace = QCONSOLE .. " silent" })
+    local tries = 0
+    local function show_when_ready()
+      tries = tries + 1
+      local windows = hl.get_workspace_windows(QCONSOLE)
+      if #windows > 0 then
+        -- Started this way the window opens floating and centred; tile it so
+        -- Omarchy lays the console out flush with the top.
+        for _, window in ipairs(windows) do
+          if window.floating then
+            hl.dispatch(hl.dsp.window.float({ action = "off", window = "address:" .. window.address }))
+          end
+        end
+        hl.dispatch(hl.dsp.workspace.toggle_special("qconsole"))
+      elseif tries < 200 then
+        hl.timer(show_when_ready, { timeout = 50, type = "oneshot" })
+      end
+    end
+    show_when_ready()
+  end
+end
+o.rebind("SUPER + code:49", "Toggle Quake console", toggle_qconsole)
+-- Also reachable from scripts: hyprctl eval 'qconsole_toggle()'
+_G.qconsole_toggle = toggle_qconsole
+
+local function exists(path)
+  local file = io.open(os.getenv("HOME") .. "/" .. path)
+  if file then
+    file:close()
+  end
+  return file ~= nil
+end
+
+-- LaunchKnife launcher on SUPER+SPACE (replaces the Omarchy menu there, which
+-- stays where LaunchKnife isn't installed).
+if exists(".local/bin/launchknife") then
+  o.rebind("SUPER + SPACE", "LaunchKnife", "sh -c 'date +%T.%3N >> $HOME/.cache/launchknife-diag/binds.log; exec $HOME/.local/bin/launchknife toggle'")
+end
+
+-- Omarchy menu moved to CTRL+SPACE; tmux uses its secondary prefix (C-b) now.
+o.rebind("CTRL + SPACE", "Omarchy menu", { menu = "root" })
 
 -- Rectangle-style floating-window shortcuts.
 -- Tiled windows retain Omarchy's full-width and directional grouping actions.
@@ -203,6 +168,11 @@ end)
 -- Dictation keys from before Alt + Space and Right Alt became the defaults.
 -- Remove these lines to give the keys back to applications.
 if o.dictation_installed and o.dictation_installed() then
-  o.rebind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle")
   o.bind_hold("F9", "Start dictation (push-to-talk)", "omarchy-dictation start", "Stop dictation (push-to-talk)", "omarchy-dictation stop")
+end
+
+-- uSwitch window switcher, once `make install-omarchy` in its repo has put it
+-- there. That command looks for this require, so keep its spelling.
+if exists(".config/hypr/uswitch.lua") then
+  require("hypr.uswitch")
 end
