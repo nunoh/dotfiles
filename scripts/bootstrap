@@ -139,15 +139,9 @@ case "$(uname -s)" in
     stow_packages $MAC
     ;;
   Linux)
-    # shellcheck disable=SC2086
-    stow_packages $LINUX
-
-    # Omarchy: the shared desktop config, plus this machine's package
-    # (omarchy/<machine>) when there is one. The machine comes from
-    # OMARCHY_MACHINE (set by scripts/omarchy/setup) or the CPU: mac on
-    # Arm, pc otherwise.
-    # --no-folding links files one by one, so Omarchy's own files in
-    # ~/.config/hypr and ~/.config/omarchy never land in the repo.
+    # On Omarchy, the machine comes from OMARCHY_MACHINE (set by
+    # scripts/omarchy/setup) or the CPU: mac on Arm, pc otherwise.
+    machine=""
     if command -v omarchy >/dev/null 2>&1; then
       machine=${OMARCHY_MACHINE:-}
       if [ -z "$machine" ]; then
@@ -156,6 +150,20 @@ case "$(uname -s)" in
           *) machine=pc ;;
         esac
       fi
+    fi
+
+    # The linux package drives an external monitor, which the Mac lacks. Stow
+    # it before the Omarchy packages: it keeps ~/.local a real folder.
+    if [ "$machine" != mac ]; then
+      # shellcheck disable=SC2086
+      stow_packages $LINUX
+    fi
+
+    # Omarchy: the shared desktop config, plus this machine's package
+    # (omarchy/<machine>) when there is one.
+    # --no-folding links files one by one, so Omarchy's own files in
+    # ~/.config/hypr and ~/.config/omarchy never land in the repo.
+    if command -v omarchy >/dev/null 2>&1; then
       omarchy_packages=shared
       if [ "$machine" != shared ] && [ -d "$DOTFILES/omarchy/$machine" ]; then
         omarchy_packages="shared $machine"

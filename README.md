@@ -86,9 +86,10 @@ Folders that `scripts/bootstrap` links into your home folder.
 | `hammerspoon`    | macOS           | Browser routing, Spaces, app hotkeys          |
 | `cmux`           | macOS           | Settings, workspace and pane scripts          |
 | `mackup`         | macOS           | App settings through Dropbox                  |
-| `omarchy/shared` | Omarchy         | Hyprland, bar, menu, foot, `netpref`, plugins |
-| `omarchy/pc`     | Omarchy, PC     | Hyprland monitors, keyboard                   |
-| `linux`          | Linux           | Desktop extras                                |
+| `omarchy/shared` | Omarchy         | Hyprland, menu, foot, plugins                 |
+| `omarchy/pc`     | Omarchy, PC     | Bar, monitors, keyboard, `netpref`            |
+| `omarchy/mac`    | Omarchy, Mac    | Bar, keyboard, trackpad                       |
+| `linux`          | Linux, not Mac  | Desktop extras                                |
 
 To link or unlink one package manually, from `~/.dotfiles`:
 

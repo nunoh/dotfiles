@@ -34,9 +34,6 @@ hl.config({
 hl.config({
   cursor = {
     no_warps = true,
-    -- NVIDIA's hardware cursor plane support on Wayland is unreliable and can
-    -- render the cursor invisible; force software cursor rendering instead.
-    no_hardware_cursors = true,
   },
 })
 
