@@ -39,11 +39,26 @@ done
 # don't share command history between shell sessions
 setopt APPEND_HISTORY
 
-# Show user@host in prompt when over SSH. The theme redraws PROMPT during
+# Show user@host in prompt when over SSH or remote herdr. The theme redraws PROMPT during
 # precmd, so keep this hook persistent.
-if [[ -n "$SSH_CONNECTION" ]]; then
+# herdr shells are spawned by herdr-core, not sshd, so check on every prompt
+# whether a remote herdr client is attached (it tunnels in as
+# `sshd-session -> herdr-core connect`).
+_is_remote_session() {
+  [[ -n "$SSH_CONNECTION" ]] && return 0
+  [[ -n "$HC_TERMINAL_ID" ]] || return 1
+  local sshd
+  sshd=$(pgrep -d, -u "$USER" -x sshd-session) || return 1
+  pgrep -u "$USER" -x herdr-core -P "$sshd" >/dev/null
+}
+if [[ -n "$SSH_CONNECTION" || -n "$HC_TERMINAL_ID" ]]; then
   autoload -U add-zsh-hook
+  _local_prompt=$PROMPT
   _ssh_prompt_prefix() {
+    if ! _is_remote_session; then
+      PROMPT=$_local_prompt
+      return
+    fi
     PROMPT="%(?:%{$fg_bold[green]%}%1{➜%} :%{$fg_bold[red]%}%1{➜%} ) %{$fg_bold[yellow]%}%n@%m%{$reset_color%} %{$fg[cyan]%}%c%{$reset_color%} \$(git_prompt_info)"
   }
   add-zsh-hook precmd _ssh_prompt_prefix
