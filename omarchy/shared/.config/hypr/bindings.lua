@@ -112,7 +112,7 @@ end
 -- LaunchKnife launcher on SUPER+SPACE (replaces the Omarchy menu there, which
 -- stays where LaunchKnife isn't installed).
 if exists(".local/bin/launchknife") then
-  o.rebind("SUPER + SPACE", "LaunchKnife", "sh -c 'date +%T.%3N >> $HOME/.cache/launchknife-diag/binds.log; exec $HOME/.local/bin/launchknife toggle'")
+  o.rebind("SUPER + SPACE", "LaunchKnife", "$HOME/.local/bin/launchknife toggle")
 end
 
 -- Omarchy menu moved to CTRL+SPACE; tmux uses its secondary prefix (C-b) now.
