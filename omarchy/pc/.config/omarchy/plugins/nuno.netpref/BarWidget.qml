@@ -66,7 +66,7 @@ BarWidget {
     }
   }
 
-  // Cheap poll so the icon follows cable unplugs, the CS2 wrapper, etc.
+  // Cheap poll so the icon follows cable unplugs and other changes.
   Timer {
     interval: 5000
     running: true

@@ -34,9 +34,9 @@ o.bind("ALT + L", "Focus on right window", hl.dsp.focus({ direction = "r" }))
 -- o.bind("SUPER + H", nil, "voxtype record toggle")
 -- o.bind("SUPER + PERIOD", nil, "omarchy-shell shell toggle omarchy.emojis")
 
--- Firefox tabs on Ctrl+number; workspaces on Alt+number, so Ctrl (crouch)
--- plus a number in games like CS2 never switches workspace. The Mac has its
--- own number keys, in its machine.lua.
+-- Firefox tabs on Ctrl+number; workspaces on Alt+number, so Ctrl plus a number
+-- never switches workspace in a game. The Mac has its own number keys, in its
+-- machine.lua.
 local function firefox_numbered_tab(number)
   return function()
     local window = hl.get_active_window()
@@ -116,13 +116,13 @@ if exists(".local/bin/launchknife") then
 end
 
 -- Omarchy menu moved to CTRL+SPACE; tmux uses its secondary prefix (C-b) now.
--- Off while a game has focus: there it is crouch + jump.
+-- Off while a game has focus, so the game gets the keys.
 local function game_focused()
   local window = hl.get_active_window()
   if not window then
     return false
   end
-  return o.has_tag(window, "game") or window.class == "cs2"
+  return o.has_tag(window, "game")
 end
 
 local menu_key_on = nil
@@ -140,7 +140,7 @@ local function update_menu_key()
 end
 update_menu_key()
 -- A game can get its tag just after it takes focus, so watch for that too.
-for _, event in ipairs({ "window.active", "window.open", "window.close", "window.update_rules" }) do
+for _, event in ipairs({ "window.active", "window.open", "window.close", "window.fullscreen", "window.update_rules" }) do
   hl.on(event, update_menu_key)
 end
 
