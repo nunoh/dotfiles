@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "nuno.sysstats",
+  "name": "System Stats",
+  "version": "1.0.0",
+  "author": "nuno",
+  "description": "CPU history graph (user and system stacked) and free and used memory, like Stats on macOS",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "System Stats",
+    "description": "CPU graph and memory",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

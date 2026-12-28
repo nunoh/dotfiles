@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "nuno.aiusage",
+  "name": "AI Usage",
+  "version": "1.0.0",
+  "author": "nuno",
+  "description": "5-hour and weekly AI plan usage as two stacked bars, with a caret marking how far through the week you are, like CodexBar",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "AI Usage",
+    "description": "5-hour and weekly usage with week pace",
+    "category": "AI",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

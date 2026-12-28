@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "nuno.desktop-icons",
+  "name": "Desktop Icons",
+  "version": "1.0.0",
+  "author": "nuno",
+  "description": "Displays ~/Desktop files on the wallpaper layer with crisp HiDPI icons and opens folders in Folio",
+  "kinds": [
+    "service"
+  ],
+  "entryPoints": {
+    "service": "Service.qml"
+  }
+}

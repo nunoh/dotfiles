@@ -1,0 +1,5 @@
+{
+  "free": "F: %1 GB",
+  "used": "U: %1 GB",
+  "tooltip": "CPU: %1% user, %2% system\nMemory: %3 of %4 GB used\nClick for btop"
+}

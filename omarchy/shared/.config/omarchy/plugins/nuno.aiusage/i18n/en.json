@@ -1,0 +1,15 @@
+{
+  "session.title": "5-hour",
+  "weekly.title": "Weekly",
+  "used": "%1%",
+  "resets.in": "Resets in %1",
+  "resets.at": "Resets %1 · in %2",
+  "pace.on": "On pace",
+  "pace.over": "%1% over pace",
+  "pace.under": "%1% under pace",
+  "duration.dh": "%1d %2h",
+  "duration.hm": "%1h %2m",
+  "duration.m": "%1m",
+  "footer": "Updated %1 ago · click to refresh",
+  "refresh": "Click to refresh"
+}
